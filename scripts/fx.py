@@ -1353,14 +1353,15 @@ def run(spec, seg: Path, out: Path, mask: Path | None = None, still: float | Non
 
 def _load_ext():
     """Bant bileşenleri (fx_band.py) — ayrı dosyada, buraya kaydolur."""
-    try:
-        import importlib
-        importlib.import_module("fx_band")
-        if __name__ == "__main__":
-            import fx as _f
-            REG.update(_f.REG)
-    except Exception as e:  # noqa
-        print("UYARI: fx_band yüklenemedi:", e)
+    import importlib
+    for mod in ("fx_band", "fx_ref"):  # fx_ref: hap etiketler + çıkartma dev yazı (01.12.2026)
+        try:
+            importlib.import_module(mod)
+        except Exception as e:  # noqa
+            print(f"UYARI: {mod} yüklenemedi:", e)
+    if __name__ == "__main__":
+        import fx as _f
+        REG.update(_f.REG)
 
 
 _load_ext()

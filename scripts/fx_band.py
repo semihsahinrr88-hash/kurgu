@@ -1,7 +1,7 @@
 """Baş üstü bandı bileşenleri (20.10.2026) — referans: oguzhan.guzelkaralar "2040" Reels'i, BorsaSemih petrol diliyle.
 
 fx.py'ye kayıtlı efektler (fx.py import eder). Hepsi konuşanı tam ekranda bırakır; kart başın üstündeki boş
-duvarda (Reels y≈115-560) durur. `versus` tek istisna: tam ekran zirve karşılaştırması.
+duvarda (Reels y≈220-600) durur. 01.12.2026: Instagram üst arayüzü yüzünden yazı y<220'ye girmez (qa_final.py ölçer). `versus` tek istisna: tam ekran zirve karşılaştırması.
 
   year         büyük yıl rakamı sayarak gelir + ince petrol çizgi + mono etiket (takvim yerine, Semih 1B'yi seçti)
   locked_list  açık döngü listesi: maddeler bulanık + kilitli, `unlock` maddesinin kilidi `at`'de açılır
@@ -30,7 +30,7 @@ UP, DOWN = (52, 199, 120), (235, 87, 87)
 
 def band_xy(self, h):
     x = self.g("x", 60)
-    y = self.g("y", 115)
+    y = self.g("y", 225)
     return x, y
 
 
@@ -46,7 +46,7 @@ def fmt_tr(v, dec=0):
 
 
 @fx("year", "Bant: büyük yıl rakamı sayarak gelir (from → to), altında petrol çizgi uzar, mono etiket. "
-            "Alanlar: to (2008), from (to-3), label ('Küresel kriz · Eylül'), y (150), size (210)")
+            "Alanlar: to (2008), from (to-3), label ('Küresel kriz · Eylül'), y (230), size (210)")
 class Year(Base):
     def setup(self):
         self.to = int(self.g("to", 2008))
@@ -60,7 +60,7 @@ class Year(Base):
         p = out3(ramp(t, 0.05, 0.6))
         v = round(self.fr + (self.to - self.fr) * p)
         num = text_img(str(v), font("black", self.size), (255, 255, 255), shadow=True)
-        y = float(self.g("y", 150))
+        y = float(self.g("y", 230))
         over(out, num, self.W / 2, y + num.height / 2 + 20 * (1 - p), q * min(1, p * 2.5), 0.92 + 0.08 * p, anchor="c")
         lw = 300 * out3(ramp(t, 0.35, 0.45))
         if lw > 2:
@@ -87,7 +87,7 @@ def check_icon(col):
 
 
 @fx("locked_list", "Bant: açık döngü listesi. Maddeler bulanık + kilitli; `opened` kadarı açık başlar, `unlock` maddesi `at` anında açılır. "
-                   "Alanlar: title ('Para nereye *akacak?*'), eyebrow, items [...], opened (0), unlock (index|null), at (0.6), y (115)")
+                   "Alanlar: title ('Para nereye *akacak?*'), eyebrow, items [...], opened (0), unlock (index|null), at (0.6), y (225)")
 class LockedList(Base):
     def setup(self):
         self.items = self.g("items") or ["Madde 1", "Madde 2", "Madde 3"]
@@ -145,13 +145,13 @@ class LockedList(Base):
             if u >= 0.6:
                 c.alpha_composite(self.check, (ix, iy + 3))
         s, p = with_shadow(c, 20, (0, 12), 0.45)
-        x, y0 = self.g("x", 60), self.g("y", 115)
+        x, y0 = self.g("x", 60), self.g("y", 225)
         over(out, s, x - p, y0 - p + dy, op)
         return out
 
 
 @fx("stock_card", "Bant: sektör/hisse kartı. Alanlar: eyebrow ('Sektör 01'), title ('Bankacılık'), tickers [{code, change ('+2,4'), note}], "
-                  "badge ('F/K ort. 4,2'), at [her kart], badge_at, y (120)")
+                  "badge ('F/K ort. 4,2'), at [her kart], badge_at, y (225)")
 class StockCard(Base):
     def setup(self):
         self.tk = self.g("tickers") or [{"code": "GARAN", "change": "+2,4"}]
@@ -201,12 +201,12 @@ class StockCard(Base):
                 b = self.badge.resize((max(1, int(self.badge.width * q)), max(1, int(self.badge.height * q))))
                 c.alpha_composite(b, (self.w - 40 - self.badge.width + (self.badge.width - b.width) // 2, 34))
         s, p = with_shadow(c, 20, (0, 12), 0.45)
-        over(out, s, self.g("x", 60) - p, self.g("y", 120) - p + dy, op)
+        over(out, s, self.g("x", 60) - p, self.g("y", 225) - p + dy, op)
         return out
 
 
 @fx("bars", "Bant: yatay kıyas çubukları. Alanlar: eyebrow ('Yıllık getiri'), rows [{label, value ('%12'), frac (0-1), muted (true=gri)}], "
-            "at [her satır], badge ('4 kat'), badge_at, y (140)")
+            "at [her satır], badge ('4 kat'), badge_at, y (230)")
 class Bars(Base):
     def setup(self):
         self.rows = self.g("rows") or [{"label": "Önce", "value": "%12", "frac": 0.25, "muted": True},
@@ -242,7 +242,7 @@ class Bars(Base):
                 b = b.resize((max(1, int(b.width * q)), max(1, int(b.height * q))))
                 c.alpha_composite(b, (self.w - 40 - b.width, 26))
         s, p = with_shadow(c, 20, (0, 12), 0.45)
-        over(out, s, self.g("x", 60) - p, self.g("y", 140) - p + dy, op)
+        over(out, s, self.g("x", 60) - p, self.g("y", 230) - p + dy, op)
         return out
 
 
@@ -301,7 +301,7 @@ class Versus(Base):
 
 @fx("source_card", "Bant: kaynak kartı — GERÇEK kaynaktan birebir alıntı (uydurma yok, spec'e url yaz). Site adı + tarih + metin; "
                    "`highlight` ifadesinin altı el çizimiyle çizilir, `circle` ifadesi daireye alınır, imleç gezer. "
-                   "Alanlar: site ('kap.org.tr'), eyebrow ('Özel Durum Açıklaması · 14.10.2026'), text, highlight, circle, url, at (0.6), y (120)")
+                   "Alanlar: site ('kap.org.tr'), eyebrow ('Özel Durum Açıklaması · 14.10.2026'), text, highlight, circle, url, at (0.6), y (225)")
 class SourceCard(Base):
     def setup(self):
         self.w = 960
@@ -378,7 +378,7 @@ class SourceCard(Base):
             pts = [(cx + rx * (1 + 0.03 * k / 80) * math.cos(a), cy + ry * (1 + 0.03 * k / 80) * math.sin(a)) for k, a in enumerate(th)]
             d.line(pts, fill=pet, width=6, joint="curve")
         s, pd = with_shadow(c, 20, (0, 12), 0.45)
-        X, Y = self.g("x", 60), self.g("y", 120) + dy
+        X, Y = self.g("x", 60), self.g("y", 225) + dy
         over(out, s, X - pd, Y - pd, op)
         # imleç: kartın sağ altından vurguya doğru gelir
         if self.hl:

@@ -1,6 +1,6 @@
 ---
 name: "video-studyo"
-description: "Ham video (dikey Reels veya yatay YouTube) verildiğinde BorsaSemih stüdyosuyla (github.com/semihsahinrr88-hash/kurgu) kesim, Türkçe kelime hizalama, baş üstü bandı kartları, altyazı, 22 video efekti, lisanslı ses efektleri, Instagram çıkışı ve kapakla final.mp4 üretme. Ücretsiz."
+description: "Ham video (dikey Reels veya yatay YouTube) verildiğinde BorsaSemih stüdyosuyla (github.com/semihsahinrr88-hash/kurgu) kesim, Türkçe kelime hizalama, baş üstü bandı kartları, altyazı, 24+ video efekti, teslim öncesi son kontrol, lisanslı ses efektleri, Instagram çıkışı ve kapakla final.mp4 üretme. Ücretsiz."
 ---
 
 # Video Stüdyo v2 (BorsaSemih)
@@ -36,6 +36,7 @@ Bu dosya (repodaki SKILL.md) tek doğru kaynak. Hesaptaki skill kopyası bununla
 - [ ] **Gömülü kelime** (§4c): Reels başına 1 (hook cevabı ya da zirve).
 - [ ] Hook yazısı · kaynak kartları gerçek ve birebir · donmuş kare CTA + "yatırım tavsiyesi değildir" · -14 LUFS.
 - [ ] Kapak `STUDIO_THEME=petrol` ile (yoksa turuncu çıkar).
+- [ ] **Son kontrol `qa_final.py`** (01.12.2026): `python3 qa_final.py <proje>/edit edit/final.mp4` → final'i yeniden yazıya döker (tekrar eden kelime, <90 ms kırpılmış hece, onaylı metne göre eksik/fazla kelime) + Instagram güvenli alanını ölçer + `qa/safe_sheet.jpg` kare sayfası. Çıkış 1 ise düzeltmeden teslim yok; kare sayfasına mutlaka bak (opak fx parçalarındaki yazıyı script ölçemez).
 Referans uygulama (hepsi bir arada): `examples/geri_alim/` (compose.py + specs, 04.11.2026).
 
 ## 1. Format modu ve denge (ÖNCE BUNU BELİRLE)
@@ -86,6 +87,8 @@ Her cümleyi etiketle, planda saniye saniye listele. Sahne tipleri `scene.py` ad
 | Alıntı / "şu sözü seviyorum" | `quote` |
 | Sonuç / çarpıcı cümle | `zoom: 1.15` + `impact-bass-1` YA DA `chime`; Reels başına en fazla 1 kez **gömülü kelime** (§4c) |
 | Kapanış / CTA | donmuş kare + `cta` + `pop` · "kaydet" çağrısıysa `fx save_cta` |
+| Sıralı sayma/deneme ("1. deneme, 2. deneme, olmadı", "faiz, enflasyon, kur", 3 hisse kodu art arda) | `fx pills` — hap etiketler sırayla patlar (her biri söylendiği an), göğüs/omuz hizası, yüze değmez · `pop` her hapta (-6 dB) |
+| Videonun zirve kelimesi, dergi kapağı hissi ("Bileşik", "Temettü") | `fx sticker_word` — oda petrol zemine döner, arkada dev kelime satırları, konuşan beyaz çıkartma kenarlı. Gömülü kelime (§4c) YERİNE seçilir, ikisi aynı videoda yok |
 | **— Video efektleri (`fx.py`, §4d) —** | |
 | Kendini tanıtma ("ben Semih", ilk video, konuk) | `fx lower_third` |
 | Birden çok hisse/piyasa sayılıyor (THYAO, altın, dolar…) | `fx orbit` (kartlar etrafında döner) |
@@ -117,7 +120,7 @@ Her cümleyi etiketle, planda saniye saniye listele. Sahne tipleri `scene.py` ad
 
 **Split'te altyazı (otomatik):** Reels split'inde konuşan alt %55'te olduğu için normal altyazı ağza düşer. `make_ass.py` split range'lerinde altyazıyı panelin alt şeridine (y≈650-850, %86 boy) taşır; `scene.py` panel sahnelerinde alt 220 px'i bu şerit için boş bırakır. Elle bir şey yapma, sadece QA'da kontrol et.
 
-**Varsayılan yerleşim (20.10.2026, Semih onayladı): BAŞ ÜSTÜ BANDI.** Bilgi kartları konuşanın başının üstündeki boş duvarda (Reels y≈115-560) durur, konuşan tam ekranda kalır (referans: oguzhan.guzelkaralar, `docs/referans-oguzhan-2040.md`). `split` + `prop` artık sadece fikri büyük göstermek gereken birkaç anda; tam ekran (`versus`, B-roll) videoda 1-3 kez.
+**Varsayılan yerleşim (20.10.2026, Semih onayladı): BAŞ ÜSTÜ BANDI.** Bilgi kartları konuşanın başının üstündeki boş duvarda (Reels y≈220-600; 01.12.2026'dan beri y<220 yok, Instagram üst arayüzü kapatıyor) durur, konuşan tam ekranda kalır (referans: oguzhan.guzelkaralar, `docs/referans-oguzhan-2040.md`). `split` + `prop` artık sadece fikri büyük göstermek gereken birkaç anda; tam ekran (`versus`, B-roll) videoda 1-3 kez.
 
 **Layout (EDL range alanı, Yama 3):** `talk` (varsayılan, tam ekran) · `split` (Reels: konuşan alt %55, panel üst 864 px; YouTube: konuşan sağ %50) · `pip` (konuşan sağ altta küçük çerçeve). Layout değişimi kesim noktasında olur; cümle ortasında gerekirse range'i kelime sınırında böl. İlk 3 sn her zaman `talk` + hook altyazısı.
 
@@ -179,6 +182,7 @@ Spec: `{"fx": "<ad>", "theme": "petrol|krem", ...}` — koordinatlar çıktı pi
 - **Doz:** Reels'te konuşmaya bağlı 5-8 fx (20.10 v2 kabul edildi; bant kartları bu sayıya dahil değil), aynı fx bir videoda bir kez (geçişler `whip_pan`/`zoom_through` hariç); YouTube'da bölüm başına ≤2. Anlamlılık kuralı aynen: konuşmada o şey yoksa fx yok. Duygusal/ciddi anda sadece `cinemascope` olabilir.
 - **Marka notu:** `paper_cut` ve `green_screen bg: gun_batimi` eğlenceli/kişisel içerik içindir (BorsaSemih finans videosunda nadiren). `kinetic_captions`/`hook_stack` aralığında normal altyazıyı `captions.ass`'tan o aralık için çıkar (iki yazı üst üste binmesin).
 - Fontlar: Instrument Serif Italic (kapak/manşet/kinetic) ve Caveat (el yazısı notlar) — ikisi de OFL, `fonts/`. Videonun üstünde vurgu `accent_video` (petrol: #35C2D2), kartta `accent`.
+- **Referans efektleri (`fx_ref.py`, 01.12.2026 — elifnurozdemir.co "Bu videoyu Claude editledi" Reels'inden):** `pills` (maskesiz; items [{text,x,y,rot}], at[], size 62, dim) · `sticker_word` (maskeli; word, bg, rows 5, border 16, speed). Tamamı büyük harf yok; haplarda vurgu `*kelime*` petrol.
 - Demo: `examples/fx_demo/` (24 efektin spec'leri). Yeni efekt gerekirse `fx.py`'ye `@fx("ad", "açıklama")` sınıfı ekle + push.
 
 ### 4e. Baş üstü bandı bileşenleri (`fx_band.py`, fx.py'ye kayıtlı) — 20.10.2026
@@ -227,7 +231,7 @@ Grade layout'tan ÖNCE uygulanır (patch_zoom): split/pip paneli tema rengini bi
 
 **Türkçe Whisper tuzakları:** filler yutma (script prompt + voiced gap ile yakalar; "voiced gap" görürsen `timeline_view` ile bak) · sessizlikte uydurma ("Altyazı M.K.", "İzlediğiniz için teşekkürler" — son cümleyi kontrol et) · hisse kodları/terimler (THYAO, BIST, VİOP) yanlış yazılabilir → `master.srt`'de düzelt.
 
-**Güvenli alanlar:** Reels — alt %25-30 ve sağ ~140 px şerit Instagram UI; overlay bandı y≈115-540 (başın üstü; kart yüzü kapatmasın); kenarlardan ≥60 px; altyazı MarginV 520. YouTube — alt %10 ve sağ alt köşe boş.
+**Güvenli alanlar (01.12.2026, ölçülü):** Reels 1080×1920 — yazı üstten ≥220, alttan ≥420 px içeride; sağdaki 120 px (alt yarı, beğen/yorum düğmeleri) ve soldaki 60 px şeride yazı girmez; overlay bandı y≈220-600 (başın üstü; kart yüzü kapatmasın). `qa_final.py` saydam katmanları (kcap, webm sahneler) ölçer. Altyazı ile güvenli alan çakışırsa (çene çok aşağıda) yüz kuralı önce gelir: altyazıyı 1 satıra indir ya da zoom'u düşür, yazıyı yüze bindirme. YouTube — alt %10 ve sağ alt köşe boş.
 
 ## 8. EDL formatı
 ```json
@@ -253,6 +257,7 @@ Kaynak adı = dosyanın uzantısız adı. `zoom` 1.08-1.18, `push` 0.03-0.06; ik
 - (20.10.2026) Baş üstü bandı varsayılan; yıl için takvim değil `year`; kaynak kartlarını Claude kendisi bulur (gerçek kaynak, birebir metin).
 - Hedef seviye: Tasarımcı Dayı "Bu Videoyu Ben Editlemedim!" — tek tasarım sistemi (frame.md), sürekli değişen layout, kaynaklı bilgi sahneleri.
 - Planı onaylamadan render yok; onaylarsa sorusuz ilerle. Her şey ücretsiz ve bulutta.
+- (01.12.2026) elifnurozdemir.co "Claude ile video edit paneli" rehberinden alınanlar: son kontrol (`qa_final.py`: sesi yeniden yazıya dökme + ölçülü güvenli alan + kare sayfası), `pills` ve `sticker_word` efektleri. Tıklamalı cümle-cümle seçim paneli KURULMADI (darboğaz kurgu değil çekim; mevcut storyboard onayı yeterli). Bu eklemeler için Semih deneme videosu istemedi; ilk gerçek kurguda kullanılacak.
 
 ## Anti-pattern'ler
 Altyazıyı overlay'den önce basmak · lineer easing · doğrulanmamış web fontu (paket fontlarını kullan) · konuşmayla bağı olmayan efekt · glitch/parlama/sallantı · telifli müzik veya görsel · kaynaksız rakam · kesimde sert ses · onaysız edit · transkripti tekrar almak · her sahneyi sıfırdan HTML yazmak (önce `scene.py`) · söyleneni panelde aynen tekrar yazmak (fikri göster: `prop`) · fx vitrini yapmak (konuşmada karşılığı olmayan fx, aynı fx iki kez) · bütün videoyu maskelemek (sadece fx segmenti) · kaynak kartına uydurma/özetlenmiş metin koymak (birebir alıntı + url) · şirket logosu kullanmak (hisse kodu yaz) · gömülü kelimeyi birden fazla kullanmak · videonun türünü varsaymak — önce bak, sonra sor, en son edit et.

@@ -86,6 +86,7 @@ def build(spec: dict) -> str:
     typ = spec["type"]
     if typ in ("question",):
         region = "full"
+        C["accent_ink"] = C["accent_video"]  # koyu perde üstünde koyu petrol okunmuyor (10.12.2026)
     dur = float(spec.get("duration", 3.5))
     land = float(spec.get("land", min(1.0, dur / 3)))
     W, H, (rx, ry, rw, rh), filled = region_rect(fmt, region)

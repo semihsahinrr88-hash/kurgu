@@ -37,6 +37,7 @@ Bu dosya (repodaki SKILL.md) tek doğru kaynak. Hesaptaki skill kopyası bununla
 - [ ] **Geçiş:** her konu değişiminde (soru köprüsü, "ama", "ben…") `whip_pan` / `zoom_through` + `whoosh-short`.
 - [ ] **Maddeler:** her madde `split` + `prop` fikir animasyonu (dev numara + başlık) → ardından yüz + zoom. Sadece liste kartı yetmez. Base yeniden render gerekmez: `examples/geri_alim/compose.py` split'i birleştirmede kurar (`SPLIT_Y0≈690`, baş panel kenarına değmesin, yüz çok alta düşmesin).
 - [ ] **Gömülü kelime** (§4c): Reels başına 1 (hook cevabı ya da zirve).
+- [ ] **Video B-roll (ZORUNLU ADIM — 17.12.2026, Semih onayladı):** plan aşamasında senaryodaki somut nesneleri tara (banka, market, liman, fabrika, para, ev, araba, borsa ekranı…), `broll.py search` ile en az 2-3 aday klip bul, küçük resim sayfasını storyboard'la birlikte gönder; Semih numarayla seçer. Reels'te 1-3 klip (§4b). Gerçekten somut nesne yoksa storyboard'a açıkça "Bu videoda B-roll yok — sebebi: …" yaz; sessizce atlamak YASAK. Neden: 10.12'deki BES + Temettü kurgusunda renk/kesim düzeltmeleri öne geçince B-roll adımı hiç sorulmadan atlandı, Semih fark etti.
 - [ ] Hook yazısı · kaynak kartları gerçek ve birebir · donmuş kare CTA + "yatırım tavsiyesi değildir" · -14 LUFS.
 - [ ] Kapak `STUDIO_THEME=petrol` ile (yoksa turuncu çıkar).
 - [ ] **Son kontrol `qa_final.py`** (01.12.2026): `python3 qa_final.py <proje>/edit edit/final.mp4` → final'i yeniden yazıya döker (tekrar eden kelime, <90 ms kırpılmış hece, onaylı metne göre eksik/fazla kelime) + Instagram güvenli alanını ölçer + `qa/safe_sheet.jpg` kare sayfası. Çıkış 1 ise düzeltmeden teslim yok; kare sayfasına mutlaka bak (opak fx parçalarındaki yazıyı script ölçemez).
@@ -152,6 +153,7 @@ Tipler ve alanlar (ortak: `format` reels|youtube, `region` band|panel|full, `dur
 **Video B-roll (20.10.2026): `broll.py` — Pixabay video arşivi** (Pixabay Content License: ticari kullanım serbest, atıf zorunlu değil). Anahtar `~/.config/borsasemih/pixabay_key` ya da `PIXABAY_KEY`; oturumda yoksa Semih'ten iste, **repoya asla yazma** (repo herkese açık). Pexels yeni anahtar vermiyor (Ekim 2026), açılınca ikinci kaynak olarak eklenebilir.
 - Ara (İngilizce sorgu): `python3 broll.py search "cargo port containers" --n 6` → liste + `edit/broll/cand_<sorgu>.jpg` numaralı küçük resim sayfası. Bunu storyboard'la birlikte gönder; Semih numarayla seçer.
 - Hazırla: `python3 broll.py get <id> -o edit/broll/b1.mp4 --dur 2.5 [--start 4] [--x 0.3] [--grade warm|cool|none]` → 1080x1920 (YouTube: `--format youtube`), 30 fps, sessiz, %4 push-in, sıcak renk uyumu. `credits.json` otomatik yazılır.
+- **Zorunlu adım (17.12.2026):** her Reels planında B-roll aday araması yapılır ve sonucu storyboard'da görünür (seçilen klipler ya da "B-roll yok — sebebi"). "Uygun yer varsa" diye atlanmaz; karar Semih'in.
 - Kullanım: Reels'te 1-3 klip, 1.5-3 sn, cümlenin somut nesnesi için (ihracat → liman, enflasyon → market, faiz → banka). Soyut cümleye B-roll koyma. Marka logosu/tanınır yüz öne çıkan klibi ve `[AI]` işaretli klipleri sadece Semih onaylarsa kullan. Altyazı üstte kalır; giriş sesi `whoosh` (0.1 sn önce).
 
 **Görsel B-roll:** Semih'in verdiği ekran görüntüleri (TradingView, haber, tablo), KAP/haber kaynak görselleri veya `scene.py`. Telifli görsel/video indirme. Görseli klibe çevir:
@@ -260,6 +262,7 @@ Kaynak adı = dosyanın uzantısız adı. `zoom` 1.08-1.18, `push` 0.03-0.06; ik
 - (20.10.2026) Baş üstü bandı varsayılan; yıl için takvim değil `year`; kaynak kartlarını Claude kendisi bulur (gerçek kaynak, birebir metin).
 - Hedef seviye: Tasarımcı Dayı "Bu Videoyu Ben Editlemedim!" — tek tasarım sistemi (frame.md), sürekli değişen layout, kaynaklı bilgi sahneleri.
 - Planı onaylamadan render yok; onaylarsa sorusuz ilerle. Her şey ücretsiz ve bulutta.
+- (17.12.2026) Video B-roll her Reels'te zorunlu adım: Pixabay'den adaylar storyboard'la gelir, Semih seçer; kullanılmayacaksa sebebi yazılır. Geriye dönük edit yok, kural bundan sonraki kurgular için.
 - (01.12.2026) elifnurozdemir.co "Claude ile video edit paneli" rehberinden alınanlar: son kontrol (`qa_final.py`: sesi yeniden yazıya dökme + ölçülü güvenli alan + kare sayfası), `pills` ve `sticker_word` efektleri. Tıklamalı cümle-cümle seçim paneli KURULMADI (darboğaz kurgu değil çekim; mevcut storyboard onayı yeterli). Bu eklemeler için Semih deneme videosu istemedi; ilk gerçek kurguda kullanılacak.
 
 ## Anti-pattern'ler

@@ -263,6 +263,7 @@ Kaynak adı = dosyanın uzantısız adı. `zoom` 1.08-1.18, `push` 0.03-0.06; ik
 - (20.10.2026) Baş üstü bandı varsayılan; yıl için takvim değil `year`; kaynak kartlarını Claude kendisi bulur (gerçek kaynak, birebir metin).
 - Hedef seviye: Tasarımcı Dayı "Bu Videoyu Ben Editlemedim!" — tek tasarım sistemi (frame.md), sürekli değişen layout, kaynaklı bilgi sahneleri.
 - Planı onaylamadan render yok; onaylarsa sorusuz ilerle. Her şey ücretsiz ve bulutta.
+- (17.12.2026) Semih rakamları konuşurken yuvarlıyor (238 → "230"); kartta/kaynak kartında kesin rakam yazılır, ses ile kart arasındaki bu fark sorun değil, sorulmaz.
 - (17.12.2026) Video B-roll her Reels'te zorunlu adım: Pixabay'den adaylar storyboard'la gelir, Semih seçer; kullanılmayacaksa sebebi yazılır. Geriye dönük edit yok, kural bundan sonraki kurgular için.
 - (01.12.2026) elifnurozdemir.co "Claude ile video edit paneli" rehberinden alınanlar: son kontrol (`qa_final.py`: sesi yeniden yazıya dökme + ölçülü güvenli alan + kare sayfası), `pills` ve `sticker_word` efektleri. Tıklamalı cümle-cümle seçim paneli KURULMADI (darboğaz kurgu değil çekim; mevcut storyboard onayı yeterli). Bu eklemeler için Semih deneme videosu istemedi; ilk gerçek kurguda kullanılacak.
 

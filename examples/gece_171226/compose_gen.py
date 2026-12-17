@@ -18,7 +18,7 @@ def win(name):
     sp = json.load(open(E/"specs"/f"{name}.json"))
     if "cut_of" in sp: return round(offs[sp["cut_of"]]-0.25, 3), 0.5
     w = sp["win"]; a = adj(w[0]); b = adj(w[0]+w[1]-0.001); return a, round(b-a, 3)
-SPLIT = sorted(p.stem for p in (E/"specs").glob("p*.json")); SPLIT_Y0 = 690
+SPLIT = sorted(p.stem for p in (E/"specs").glob("p*.json")); SPLIT_Y0 = 520
 mode = sys.argv[1] if len(sys.argv) > 1 else ""
 if mode == "fx":
     only = sys.argv[2:]

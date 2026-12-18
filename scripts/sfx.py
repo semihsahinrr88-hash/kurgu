@@ -2,7 +2,7 @@
 
   python sfx.py list                                   -> mevcut efektler ve önerilen kullanım
   python sfx.py mix <video> <cues.json> <out.mp4>      -> efektleri videoya ekler (video kopyalanır)
-cues.json: [{"t": 3.20, "type": "whoosh-short", "db": -18}, ...]  (t = ÇIKTI zaman çizelgesi, sn)
+cues.json: [{"t": 3.20, "type": "whoosh-short", "db": -18}, {"t": 12.4, "file": "edit/s2/tahta1.sfx.wav"}]  (t = ÇIKTI zaman çizelgesi, sn)
 
 Hangi olay → hangi efekt (frame.md "Ses dili"):
   kart / panel girişi  → pop  veya click-soft         (iniş karesinde)
@@ -57,9 +57,10 @@ def mix(video: Path, cues_path: Path, out: Path):
     cmd = ["ffmpeg", "-y", "-i", str(video)]
     parts, labels = [], []
     for i, c in enumerate(cues, start=1):
-        cmd += ["-i", str(resolve(c["type"]))]
+        # 18.12.2026 (Stüdyo 2): {"file": "<yol>.wav"} → hazır ses izi (tahta.py'nin kalem/kâğıt izi gibi)
+        cmd += ["-i", str(Path(c["file"]) if c.get("file") else resolve(c["type"]))]
         ms = max(0, int(round(float(c["t"]) * 1000)))
-        db = c.get("db", DEF_DB.get(c["type"], -16))
+        db = c.get("db", -3 if c.get("file") else DEF_DB.get(c["type"], -16))
         parts.append(f"[{i}:a]aresample={SR},volume={db}dB,adelay={ms}|{ms}[s{i}]"); labels.append(f"[s{i}]")
     parts.append(f"[0:a]aresample={SR}[v0];[v0]{''.join(labels)}amix=inputs={len(cues)+1}:normalize=0:duration=first[a]")
     cmd += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[a]", "-c:v", "copy",

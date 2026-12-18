@@ -1,0 +1,163 @@
+{
+ "mod": "tahta",
+ "giris": "kucul",
+ "cikis": "buyu",
+ "ogeler": [
+  {
+   "tip": "not",
+   "t": 0.6,
+   "metin": "hisse fiyatı",
+   "x": 540,
+   "y": 270
+  },
+  {
+   "tip": "yazi",
+   "t": 0.9,
+   "metin": "100 TL",
+   "x": 540,
+   "y": 360,
+   "boy": 130,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "ok",
+   "t": 1.8,
+   "bas": [
+    470,
+    430
+   ],
+   "uc": [
+    250,
+    560
+   ],
+   "bukum": -0.25,
+   "renk": "yesil"
+  },
+  {
+   "tip": "cikartma",
+   "t": 2.2,
+   "ad": "madeni_para",
+   "x": 200,
+   "y": 640,
+   "boyut": 170
+  },
+  {
+   "tip": "yazi",
+   "t": 2.5,
+   "metin": "+5 TL",
+   "x": 400,
+   "y": 630,
+   "boy": 100,
+   "renk": "yesil"
+  },
+  {
+   "tip": "not",
+   "t": 3.1,
+   "metin": "temettü olarak cebine",
+   "x": 330,
+   "y": 725
+  },
+  {
+   "tip": "ok",
+   "t": 4.0,
+   "bas": [
+    620,
+    430
+   ],
+   "uc": [
+    830,
+    560
+   ],
+   "bukum": 0.25,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "yazi",
+   "t": 4.4,
+   "metin": "95 TL",
+   "x": 850,
+   "y": 630,
+   "boy": 110,
+   "renk": "kirmizi",
+   "alti": true
+  },
+  {
+   "tip": "not",
+   "t": 5.2,
+   "metin": "hissenin yeni fiyatı",
+   "x": 850,
+   "y": 725
+  },
+  {
+   "tip": "kutu",
+   "t": 6.2,
+   "x": 70,
+   "y": 790,
+   "w": 940,
+   "h": 130
+  },
+  {
+   "tip": "yazi",
+   "t": 6.6,
+   "metin": "5 + 95 = 100 TL",
+   "x": 540,
+   "y": 855,
+   "boy": 92,
+   "renk": "lacivert",
+   "fosfor": "sari",
+   "fosfor_t": 8.0
+  },
+  {
+   "tip": "temizle",
+   "t": 9.0
+  },
+  {
+   "tip": "grafik",
+   "t": 9.3,
+   "x": 330,
+   "y": 420,
+   "w": 460,
+   "h": 300,
+   "baslik": "Örnek hisse (veri örnek)",
+   "deger": "95,00 TL",
+   "veri": [
+    90,
+    92,
+    93,
+    95,
+    96,
+    98,
+    99,
+    100,
+    101,
+    100,
+    95,
+    95,
+    96,
+    97,
+    96,
+    97
+   ],
+   "isaret": 10
+  },
+  {
+   "tip": "ikon",
+   "t": 10.2,
+   "ad": "kumbara",
+   "x": 860,
+   "y": 420,
+   "boyut": 170,
+   "renk": "turuncu"
+  },
+  {
+   "tip": "pasta",
+   "t": 10.6,
+   "x": 860,
+   "y": 720,
+   "r": 80,
+   "oran": 0.33,
+   "renk": "turuncu"
+  }
+ ],
+ "_aciklama": "Örnek tahta (temettü: 100 TL → 5 TL temettü + 95 TL). t değerleri tahta.py kelimeler çıktısından, anahtar kelime − 0.1 sn. Grafik verisi ÖRNEK — gerçek kurguda gerçek fiyat serisi kullan. Öğeler TAHTA ALANI içinde (y 220 – konuşanın alnı−130 ≈ 950)."
+}

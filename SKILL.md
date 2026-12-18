@@ -7,6 +7,8 @@ description: "Ham video (dikey Reels veya yatay YouTube) verildiğinde BorsaSemi
 
 Kod, fontlar, ses kütüphanesi ve tasarım dosyası **github.com/semihsahinrr88-hash/kurgu** reposunda. Bu dosya sadece kurallar ve akış. Temel: video-use (kesim/render) + HyperFrames (motion graphics) + kendi BorsaSemih katmanımız. Transkripsiyon ücretsiz, lokal (faster-whisper + wav2vec2 Türkçe hizalama).
 
+**İKİ STÜDYO (18.12.2026):** Semih aksini söylemedikçe **Stüdyo 1** (bu dosyanın §0-8'i: petrol tema, baş üstü bandı, kelime kutulu altyazı). Semih **"Stüdyo 2"** derse → **§9 Tahta stili** geçerli; §9'da "aynen" denmeyen Stüdyo 1 görsel kuralları (petrol tema, bant kartları, split/prop, B-roll zorunluluğu, gömülü kelime, fx dozu) uygulanmaz.
+
 İki format: **Reels** (1080×1920, 30-90 sn) ve **YouTube** (1920×1080, uzun). Konuşan kafa, borsa içeriği. Her şeyin üstünde: **anlamsız edit yok** (§1 anlamlılık kuralı). Görsel kimlik: `~/studio/frame.md` — renk, font, kart, hareket ve ses dili oradan gelir, yeni renk/stil icat etme.
 
 ## 0. Kurulum (her yeni oturumda bir kez, ~3-5 dk)
@@ -270,3 +272,64 @@ Kaynak adı = dosyanın uzantısız adı. `zoom` 1.08-1.18, `push` 0.03-0.06; ik
 
 ## Anti-pattern'ler
 Altyazıyı overlay'den önce basmak · lineer easing · doğrulanmamış web fontu (paket fontlarını kullan) · konuşmayla bağı olmayan efekt · glitch/parlama/sallantı · telifli müzik veya görsel · kaynaksız rakam · kesimde sert ses · onaysız edit · transkripti tekrar almak · her sahneyi sıfırdan HTML yazmak (önce `scene.py`) · söyleneni panelde aynen tekrar yazmak (fikri göster: `prop`) · fx vitrini yapmak (konuşmada karşılığı olmayan fx, aynı fx iki kez) · bütün videoyu maskelemek (sadece fx segmenti) · kaynak kartına uydurma/özetlenmiş metin koymak (birebir alıntı + url) · şirket logosu kullanmak (hisse kodu yaz) · gömülü kelimeyi birden fazla kullanmak · videonun türünü varsaymak — önce bak, sonra sor, en son edit et.
+
+## 9. STÜDYO 2 — TAHTA (defter) STİLİ (18.12.2026)
+Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; uzunlukları ~2 dk ama **Semih'in uzun video planı yok — senaryoyu tahta için uzatma**). Tarz Stüdyo 1'den tamamen farklı: konuşan krem kâğıda küçülür, üstteki boşluğa anlatım KELİMEYLE SENKRON keçeli kalemle çizilir, her çizimin kalem sesi vardır.
+
+**Semih'in kararları (18.12.2026):** yazılar normal yazım (tamamı büyük harf yok — referanstaki BÜYÜK HARF başlıklar alınmadı, "B" seçeneği) · **B-roll yok** (Pixabay araması yapılmaz; bir sahnede video şartsa Semih'e "şu konu, X saniyelik klip" diye iste, kendisi bulup kesip gönderir) · kişi fotoğrafı yok (çizgi `kisi`/`kisiler` çıkartması + el yazısıyla isim) · logo yok (hisse kodu yaz) · **ses efektleri (kalem yazma sesi vb.) önemli** — her tahta öğesinin sesi olmalı.
+
+### 9a. Yapı (45 sn Reels ≈ 7 / 30 / 6 sn)
+1. **Giriş (~%15, `mod: video`):** konuşan tam ekran, hook. Üstüne 1-3 öğe: beyaz kenarlı çıkartma pat diye gelir, beyaz konturlu el yazısı rakam/söz (`kontur: "beyaz"`). En güçlüsü: Semih'in kamerada elinde tuttuğu gerçek nesne (çekim tavsiyesi).
+2. **Tahta (~%70, `mod: tahta`):** konuşan arka planından ayrılır (`kesit.py`, RVM), 0,45 sn'de sağ alta küçülür (beyaz çıkartma kenarı + ince mürekkep kontur), zemin krem kâğıt. Anlatım üst alana kurulur, öğeler BİRİKİR; konu değişince `temizle` (sayfa çevir sesi) ve yeni sayfa. Sonda 0,4 sn'de tahta silinir, konuşan tam ekrana büyür.
+3. **Kapanış (~%15, `mod: video`):** tam ekran konuşan; istenirse 1 çıkartma/söz. Klasik "kaydet + yoruma X yaz" kapanışı kullanılmaz (Semih 13.12'de eskimiş buldu).
+
+### 9b. Görsel dil
+- **Kâğıt:** krem #F2EEE7, hafif doku (tahta_kit `kagit()`).
+- **Keçeli kalem renk kodu:** `kirmizi` para/rakam · `lacivert` kavram/başlık · `yesil` kazanç/artı · `turuncu` kutu/ikincil · `murekkep` küçük notlar · `pembe` vurgu çıkartması. Fosfor (sarı/pembe/yeşil/gri) önemli satırın altına sonradan çekilir.
+- **Font:** başlık/rakam `Caveat Brush` (keçeli), notlar `Caveat` 600 (el yazısı). İngilizce terim kullanılırsa altına küçük Türkçe karşılığı not olarak.
+- **Öğeler (`tahta.py` docstring'inde alanlar):** `yazi` · `not` · `ok` · `cizgi` · `kutu` · `daire` · `kume` (süslü parantez) · `cikartma` (26 hazır: `python3 tahta_kit.py liste` / `katalog katalog.jpg`) · `ikon` (çıkartmanın kalemle çizilen hali) · `ekran` (iğnelenmiş ekran görüntüsü, `tasi` ile köşeye küçülür) · `grafik` (siyah fiyat kartı, çizgi çizilerek gelir, `isaret` ile kırmızı daire) · `cubuk` (parçalı çubuk, taralı parça) · `pasta` · `temizle`. Yazıya ek: `alti`, `ustu_t` (üstünü çiz), `daire_t`, `fosfor`.
+- **Yerleşim:** tahta alanı y 220 → (konuşanın alnı − 130). `tahta.py` çalışınca bu sınırı yazdırır ("TAHTA ALANI y 220–…"); öğeleri bu bandın içine koy, sağ alt köşe konuşanın. Konuşan her zaman en üstte çizilir → öğe yüzü kapatamaz. Yan güvenli alan: x 60-1000.
+- **Yoğunluk/senkron:** yeni öğe ~0,8-1,5 sn'de bir; `t` = anahtar kelimenin başlangıcı − 0,1 sn (`python3 tahta.py kelimeler <edit> --at T --dur D` segment-içi kelime zamanlarını basar). Anlamlılık kuralı (§1) aynen: konuşmada karşılığı olmayan öğe yok, söyleneni harfi harfine yazmak yerine FİKRİ çiz (ok, eşitlik, kutu, çubuk).
+
+### 9c. Malzeme kuralları
+- **Grafik:** gerçek veriyle `grafik` öğesi (BorsaMCP `get_historical_data` ya da Semih'in TradingView/Midas ekran görüntüsü `ekran` olarak). Örnek/varsayımsal veri kullanırsan kartta "örnek" yaz ve Semih'e söyle.
+- **Haber/KAP:** Claude kendisi bulur (Stüdyo 1 §4e kuralı aynen: gerçek kaynak, birebir metin, uydurma yok); ekran görüntüsünü `ekran` ile iğnele, önemli cümleye `fosfor`/`daire`, kaynağı `not` ile yaz. Haberin tamamı değil, başlık + 1-2 cümle.
+- **Çıkartmalar:** önce `tahta_kit` kütüphanesi; eksikse aynı DSL ile yeni çıkartma ekle + push. Mem/tepki görselleri (hak sahibi belirsiz) kullanılmaz.
+- **Kişiler:** tanınmış kişilerin fotoğrafı internetten alınmaz; `cikartma kisi` + `not` isim. Semih kullanma hakkı olan bir fotoğraf gönderirse `ekran` ya da çıkartma yapılabilir.
+
+### 9d. Ses
+- `tahta.py` her segment için `<çıktı>.sfx.wav` yazar: yazı açıldıkça gerçek keçeli kalem darbeleri (süreye göre dizilir), ok/çizgi tek uzun darbe + uç, kutu 4 darbe, daire çizme sesi, çıkartma `pop`, ekran/grafik kâğıt kayması, `temizle` sayfa çevirme, girişte kâğıt kayması. Kaynak `sfx/kalem/` (Freesound CC0, `sfx/CREDITS.md`).
+- Seviye otomatik: `s2_birlestir.py bitir` kalem izinin aktif RMS'ini konuşmanın **10 dB altına** ayarlar (`goreli_db: -10`). Semih "kalem sesi az/çok" derse bu değeri değiştir.
+- Hook'ta Stüdyo 1 sesleri (`impact-bass-2` en fazla -8 dB vb.) sadece gerçekten gerekiyorsa, `--cues` ile.
+
+### 9e. Akış (Stüdyo 1 §2 adımları 1-3 + kesim denetimleri AYNEN: transkript, hizalama, auto_cut, `cut_audit.py`, `end_check.py`; base'te zoom/push serbest, split yok)
+```bash
+# 1) base + diş/netlik (§5b aynen; renk: Semih'in "renkle oynama" kuralı aynen)
+python3 teeth_video.py edit/base.mp4 edit/base_t.mp4
+# 2) plan: hook / tahta / kapanış aralıkları (cümle sınırında), her tahta için spec (examples/studyo2/)
+python3 tahta.py kelimeler <edit> --at 7.2 --dur 29.5
+# 3) storyboard: her tahta için kare sayfası → Semih'e gönder, onaydan sonra render
+python3 tahta.py edit/s2/tahta1.json --base edit/base_t.mp4 --at 7.2 --dur 29.5 --still 2,8,15,24 -o edit/s2/tahta1_kare.jpg
+# 4) render (30 sn ≈ 3 dk maske + ~1,5 dk çizim; maske önbellekte kalır)
+python3 tahta.py edit/s2/tahta1.json --base edit/base_t.mp4 --at 7.2 --dur 29.5 -o edit/s2/tahta1.mp4
+python3 tahta.py edit/s2/hook.json   --base edit/base_t.mp4 --at 0.0 --dur 7.2  -o edit/s2/hook.mp4
+# 5) birleştir → altyazı (yüz takibi tahta yerleşmiş görüntüden) → ses + loudnorm
+python3 s2_birlestir.py goruntu <edit> --base edit/base_t.mp4 --seg edit/s2/hook.mp4@0 --seg edit/s2/tahta1.mp4@7.2 -o edit/s2_stage1.mp4
+python3 kcap.py <edit> --stil s2 --face edit/s2_stage1.mp4 --merkez "7.2-36.7:760" -o edit/kcap.mov
+python3 s2_birlestir.py bitir <edit> --stage1 edit/s2_stage1.mp4 --kcap edit/kcap.mov -o edit/final.mp4
+# 6) qa_final.py + export.py teslim (Stüdyo 1 §2.7 aynen)
+```
+**Altyazı (`kcap.py --stil s2`):** küçük beyaz Montserrat SemiBold 46, kutusuz, yumuşak gölge + ince koyu kenar, ≤4 kelime, tek satır. Yüz kuralı aynen (çenenin altında); tahta aralığında `--merkez` ile küçülen konuşanın göğsüne ortalanır (x ≈ konuşanın merkezi, `tahta.py` çıktısındaki ölçek/konumdan: sağa yaslı 0,6 ölçekte ≈ 760).
+
+### 9f. Stüdyo 2 kontrol listesi (render'dan önce, planla birlikte gönder)
+- [ ] Kesim denetimleri: `cut_audit.py` + `end_check.py` (rakam sonu kesilmesi) · dudak senkronu (`sync_check` mantığı: segment `--at` = offs.json zamanı).
+- [ ] Diş + netlik (`teeth_video.py`) · renk: Semih'in renk kuralı (§0b "Ten") aynen.
+- [ ] Hook (video modu) + tahta + kapanış aralıkları cümle sınırında; tahta toplamın ~%60-75'i.
+- [ ] Her tahta için kare sayfası (`--still`) Semih'e gitti; öğeler TAHTA ALANI içinde, yazılar normal yazım, Türkçe karakterler doğru.
+- [ ] Rakamlar kaynaklı; grafik verisi gerçek (örnekse "örnek" yazıyor); KAP/haber birebir + kaynak notu.
+- [ ] Kişi fotoğrafı / logo / mem / B-roll yok.
+- [ ] Kalem sesi her öğede var, seviye konuşmanın ~10 dB altı; final -14 LUFS, ≤ -1 dBTP.
+- [ ] Altyazı `--stil s2`, yüze binmiyor, tahta aralığında göğüste.
+- [ ] `qa_final.py` + kare sayfasına bak.
+
+**Durum (18.12.2026):** stüdyo kuruldu; motor referans görüntüyle içeride test edildi (kesit ~180 ms/kare, 12 sn tahta ~40 sn render, birleştirme -14,2 LUFS). Semih'in kendi çekimiyle ilk deneme henüz yapılmadı ("demoyu sonra test ederiz") — ilk gerçek kurguda ölçek/tahta alanı ve kalem sesi seviyesini Semih'e kareyle onaylat.

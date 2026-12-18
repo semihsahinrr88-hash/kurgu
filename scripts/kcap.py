@@ -15,8 +15,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 _B = Path(__file__).resolve().parent
 PKG = _B if (_B / "fonts").exists() else _B.parent
-SIZE = int(os.environ.get("KCAP_SIZE", 56))  # 20.10: 68 fazla büyük bulundu (Semih) → A altyazısıyla aynı görünür boy
-F = ImageFont.truetype(str(PKG / "fonts" / "Montserrat-ExtraBold.ttf"), SIZE)
+STIL = os.environ.get("KCAP_STIL", "s1")   # s1 = Stüdyo 1 (kelime kutulu) · s2 = Stüdyo 2 tahta (küçük beyaz, kutusuz) — --stil ile
+for _i, _a in enumerate(sys.argv):
+    if _a == "--stil" and _i + 1 < len(sys.argv):
+        STIL = sys.argv[_i + 1]
+SIZE = int(os.environ.get("KCAP_SIZE", 56 if STIL == "s1" else 46))  # 20.10: 68 fazla büyük bulundu (Semih) → A altyazısıyla aynı görünür boy
+F = ImageFont.truetype(str(PKG / "fonts" / ("Montserrat-ExtraBold.ttf" if STIL == "s1" else "Montserrat-SemiBold.ttf")), SIZE)
 W, H = 1080, 1920
 
 
@@ -74,13 +78,17 @@ def layout(words):
     return txt, pos, len(lines)
 
 
-def render(words, active, split, y0):
+def render(words, active, split, y0, xc=None):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     txt, pos, nl = layout(words)
+    if xc is not None:   # 18.12.2026 Stüdyo 2: tahta aralığında altyazı küçülen konuşanın göğsüne ortalanır (--merkez)
+        lo = min(p[0] for p in pos.values()); hi = max(p[0] + p[2] for p in pos.values())
+        dx = max(60 - lo, min(960 - hi, xc - (lo + hi) / 2))
+        pos = {i: (p[0] + dx, p[1], p[2]) for i, p in pos.items()}
     d = ImageDraw.Draw(im)
     lh = int(SIZE * 1.3)
     y_top = (y0 if not split else 640) - (nl - 1) * lh / 2
-    if active is not None:
+    if active is not None and STIL == "s1":
         x, li, ww = pos[active]
         y = y_top + li * lh
         # 20.10.2026 onaylı stil (referans oguzhan): aktif kelime OPAK açık krem kutu + koyu harf
@@ -91,12 +99,13 @@ def render(words, active, split, y0):
     for i, t in enumerate(txt):
         x, li, ww = pos[i]
         y = y_top + li * lh
-        if i == active:
+        if i == active and STIL == "s1":
             d.text((x, y), t, font=F, fill=(22, 24, 26) if not split else (255, 255, 255))
         elif split:
             d.text((x, y), t, font=F, fill=(20, 38, 43))
         else:
-            ds.text((x + 2, y + 3), t, font=F, fill=(0, 0, 0, 170))  # sert kontur yok, yumuşak gölge
+            ds.text((x + 2, y + 3), t, font=F, fill=(0, 0, 0, 170 if STIL == "s1" else 215),
+                    stroke_width=0 if STIL == "s1" else 2, stroke_fill=(0, 0, 0, 215))  # sert kontur yok, yumuşak gölge (s2: kâğıt üstünde okunsun diye biraz koyu)
             d.text((x, y), t, font=F, fill=(255, 255, 255))
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
@@ -109,16 +118,21 @@ def main():
     ap.add_argument("edit_dir", type=Path)
     ap.add_argument("-o", type=Path)
     ap.add_argument("--skip", default="", help="altyazı olmayacak aralıklar: 51.5-54.9,63-64")
-    ap.add_argument("--words", type=int, default=5)
+    ap.add_argument("--words", type=int, default=None, help="grup başına en fazla kelime (s1: 5, s2: 4)")
+    ap.add_argument("--stil", default=STIL, choices=["s1", "s2"], help="s1 = Stüdyo 1 kelime kutulu (varsayılan) · s2 = Stüdyo 2 tahta: küçük beyaz, kutusuz, tek satır")
     ap.add_argument("--y", type=float, default=1240)
     ap.add_argument("--end", type=float, help="toplam süre (varsayılan offs end)")
     ap.add_argument("--face", type=Path, help="yüz takibi için video (varsayılan edit/base_t.mp4 ya da base.mp4). Altyazı çenenin altına iner, yüze binmez")
     ap.add_argument("--no-face", action="store_true", help="yüz takibini kapat, sabit --y kullan")
     ap.add_argument("--y-max", type=float, default=1540, help="altyazının inebileceği en alt merkez (Instagram alt arayüzünün üstü)")
+    ap.add_argument("--merkez", default="", help="Stüdyo 2: 'a-b:x,...' bu aralıklarda başlayan altyazıların yatay merkezi x (tahta modunda konuşanın göğsü)")
     a = ap.parse_args()
+    if a.words is None:
+        a.words = 5 if STIL == "s1" else 4
     E = a.edit_dir
     out = a.o or E / "kcap.mov"
     skip = [tuple(map(float, x.split("-"))) for x in a.skip.split(",") if x]
+    MERKEZ = [tuple(map(float, r.split("-"))) + (float(x),) for r, x in (m.split(":") for m in a.merkez.split(",") if m)]
     ws = [w for w in words_out(E) if not any(s0 <= w["s"] < s1 for s0, s1 in skip)]
     end = a.end or (json.loads((E / "offs.json").read_text())["end"] if (E / "offs.json").exists() else ws[-1]["e"] + 0.5)
     tmp = Path(tempfile.mkdtemp(prefix="kcap_"))
@@ -178,7 +192,8 @@ def main():
             if e - s <= 0.001:
                 continue
             fn = f"c{ci:04d}_{k:02d}.png"
-            render(ch, k, ch[0]["split"], ys.get(ci, a.y)).save(tmp / fn)
+            xc = next((float(x) for (s0, s1, x) in MERKEZ if s0 <= ch[0]["s"] < s1), None)
+            render(ch, k, ch[0]["split"], ys.get(ci, a.y), xc).save(tmp / fn)
             seq.append((fn, e - t)); t = e
     if end > t:
         seq.append(("empty.png", end - t))

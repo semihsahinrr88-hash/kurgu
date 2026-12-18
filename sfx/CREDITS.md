@@ -33,3 +33,20 @@ All files are distributed under the [Pixabay Content License](https://pixabay.co
 - Redistribution as part of derivative works (such as videos rendered with HyperFrames)
 
 without any attribution requirement.
+
+
+## Stüdyo 2 kalem / kâğıt sesleri (`sfx/kalem/`, 18.12.2026)
+
+Kaynak: [Freesound](https://freesound.org), hepsi **Creative Commons 0 (CC0)** — kamu malı, ticari kullanım serbest, atıf gerekmez
+(şeffaflık için listelenir). Önizleme (hq mp3) dosyalarından tek tek kalem darbeleri olarak kesildi, normalize edildi.
+
+| Dosyalar | Freesound kaydı |
+|---|---|
+| `yazi_01..51.wav` | #850821 "Sharpie writing" — Sadiquecat |
+| `cizik_01..17.wav` | #751055 "pen (marker pen) writes on paper" — SSkiba88 |
+| `daire.wav` | #321137 "Sharpie marker drawing circle 01" — elliott.klein |
+| `kagit_cevir_1..4.wav` | #656546 "Page Turn" — IENBA |
+| `kagit_cevir_5.wav` | #749880 "Page turned" — Beussa |
+| `kagit_kay.wav` | #730078 "paper-slide" — brokenmachinery |
+
+Yeni ses eklerken sadece CC0 (Freesound'da lisans filtresi "Creative Commons 0") ya da Pixabay Content License kullan.

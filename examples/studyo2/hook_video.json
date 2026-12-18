@@ -1,0 +1,6 @@
+{"mod": "video",
+ "ogeler": [
+  {"tip": "cikartma", "t": 0.4, "ad": "madeni_para", "x": 840, "y": 330, "boyut": 210, "aci": 8},
+  {"tip": "yazi", "t": 1.0, "metin": "%5 temettü", "x": 300, "y": 300, "boy": 104, "renk": "yesil", "kontur": "beyaz"},
+  {"tip": "not", "t": 1.6, "metin": "gerçekten kazanç mı?", "x": 300, "y": 400, "boy": 52, "kontur": "beyaz"}
+ ]}

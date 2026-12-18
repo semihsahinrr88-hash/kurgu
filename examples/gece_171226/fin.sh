@@ -19,7 +19,7 @@ print(','.join(out))
 PY
 )
 echo "skip: $SKIP"
-python3 kcap.py $E -o $E/kcap.mov ${SKIP:+--skip $SKIP} --y-max 1440 > /tmp/kcap_$v.log 2>&1
+python3 kcap.py $E -o $E/kcap.mov ${SKIP:+--skip $SKIP} --y-max 1420 > /tmp/kcap_$v.log 2>&1
 python3 compose_gen.py $E
 python3 ~/kurgu/examples/geri_alim/rebuild_audio.py $E $E/stage2.mp4 $E/stage2a.mp4
 python3 sfx.py mix $E/stage2a.mp4 $E/sfx_cues_adj.json $E/stage3.mp4 | tail -1

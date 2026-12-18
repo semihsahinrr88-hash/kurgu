@@ -1,0 +1,27 @@
+{
+ "fx": "stock_card",
+ "eyebrow": "Perakende",
+ "title": "CarrefourSA",
+ "tickers": [
+  {
+   "code": "CRFSA",
+   "note": "satılan şirket"
+  },
+  {
+   "code": "SAHOL",
+   "note": "satan · %57,12"
+  }
+ ],
+ "badge": "Alıcı: A101'in sahibi",
+ "at": [
+  1.0,
+  2.6
+ ],
+ "badge_at": 3.0,
+ "y": 240,
+ "win": [
+  14.6,
+  3.25
+ ],
+ "theme": "petrol"
+}

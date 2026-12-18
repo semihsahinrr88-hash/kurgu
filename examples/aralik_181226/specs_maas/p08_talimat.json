@@ -1,0 +1,24 @@
+{
+ "type": "prop",
+ "prop": "talimat",
+ "format": "reels",
+ "region": "panel",
+ "step": "1/3",
+ "title": "Maaş günü *otomatik talimat*",
+ "day": "Her ayın 1'i",
+ "src": "Maaş",
+ "dst": "Ayrı hesap",
+ "amount": "+2.807 TL",
+ "at": [
+  0.25,
+  0.75,
+  1.25
+ ],
+ "duration": 2.87,
+ "land": 1.25,
+ "win": [
+  37.41,
+  2.87
+ ],
+ "theme": "petrol"
+}

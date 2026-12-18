@@ -1,0 +1,20 @@
+{
+ "fx": "hook_stack",
+ "lines": [
+  "Şirket büyük",
+  "diye hisse",
+  "*alıyorsan…*"
+ ],
+ "at": [
+  0.0,
+  1.75,
+  2.15
+ ],
+ "size": 110,
+ "y": 330,
+ "win": [
+  0.3,
+  3.0
+ ],
+ "theme": "petrol"
+}

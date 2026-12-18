@@ -1,0 +1,23 @@
+{
+ "type": "prop",
+ "prop": "iki_hesap",
+ "format": "reels",
+ "region": "panel",
+ "step": "2/3",
+ "title": "Kolay ulaştığın *hesapta tutma*",
+ "left": "Harcama",
+ "left_sub": "kartına bağlı",
+ "right": "Dokunma",
+ "right_sub": "ayrı hesap",
+ "at": [
+  0.3,
+  1.1
+ ],
+ "land": 2.55,
+ "duration": 3.18,
+ "win": [
+  47.28,
+  3.18
+ ],
+ "theme": "petrol"
+}

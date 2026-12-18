@@ -1,0 +1,24 @@
+{
+ "type": "prop",
+ "prop": "oran",
+ "format": "reels",
+ "region": "panel",
+ "step": "3/3",
+ "title": "Zam gelince *oranı artır*",
+ "old": "Bugünkü maaş",
+ "new": "Zamlı maaş",
+ "pct": "%10",
+ "up": "oran ↑",
+ "chip": "Zam",
+ "at": [
+  0.25,
+  0.75
+ ],
+ "land": 2.1,
+ "duration": 2.65,
+ "win": [
+  59.65,
+  2.65
+ ],
+ "theme": "petrol"
+}

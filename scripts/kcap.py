@@ -42,7 +42,8 @@ def words_out(E: Path):
 def chunks(ws, maxw=5):
     ch, cur = [], []
     for k, w in enumerate(ws):
-        if cur and (len(cur) >= maxw or w["s"] - cur[-1]["e"] > 0.45 or w["rng"] != cur[-1]["rng"] and w["s"] - cur[-1]["e"] > 0.15):
+        if cur and (len(cur) >= maxw or w["s"] - cur[-1]["e"] > 0.45 or w["rng"] != cur[-1]["rng"] and w["s"] - cur[-1]["e"] > 0.15
+                    or w["split"] != cur[-1]["split"]):   # 18.12.2026: split -> konuşan geçişinde altyazı panelde asılı kalmasın
             ch.append(cur); cur = []
         cur.append(w)
         if re.search(r"[.?!]$", w["text"]):
@@ -58,7 +59,7 @@ def layout(words):
     sp = F.getlength(" ")
     widths = [F.getlength(t) for t in txt]
     best, cut = 1e9, len(txt)
-    if sum(widths) + sp * (len(txt) - 1) > 900:
+    if sum(widths) + sp * (len(txt) - 1) > 820:   # 18.12.2026: 900 sağ güvenli alanı (120 px) aşıyordu
         for c in range(1, len(txt)):
             a = sum(widths[:c]) + sp * (c - 1); b = sum(widths[c:]) + sp * (len(txt) - c - 1)
             if max(a, b) < best:
@@ -127,7 +128,7 @@ def main():
     # 04.11.2026 (Semih: "yazı suratımın ortasında, kalıcı olarak hallet"): her altyazı karesi için çene konumu ölçülür,
     # yazının ÜST kenarı çenenin en az 45 px altında kalır. Yüz bulunamazsa sabit --y.
     fv = None if a.no_face else (a.face or next((E / n for n in ("base_t.mp4", "base.mp4") if (E / n).exists()), None))
-    ys = {}
+    ys, clamp2 = {}, {}
     if fv is not None:
         import cv2, sys as _s
         _s.path.insert(0, str(_B))
@@ -144,12 +145,32 @@ def main():
                     chins.append(lm[152][1])
             if chins:
                 nl = layout(ch)[2]
-                ys[ci] = min(a.y_max, max(a.y, max(chins) + 45 + (nl - 1) * lh / 2))
+                chin = max(chins)
+                need = max(a.y, chin + 45 + (nl - 1) * lh / 2)
+                cap_ = a.y_max - (nl - 1) * lh / 2   # 18.12.2026: iki satırda alt kenar da güvenli alanda kalsın (y-max merkez sınırı)
+                if need > cap_ + 1 and nl > 1 and len(ch) > 1:
+                    clamp2[ci] = chin   # §7 güvenli alan: yüz kuralı önce gelir -> bu altyazı tek satırlık parçalara bölünür
+                ys[ci] = min(cap_, need)
+        if clamp2:   # 18.12.2026: sıkışan iki satırlık altyazıları ikiye böl (tek satır, çenenin altında kalır)
+            NC, NY = [], {}
+            for ci, ch in enumerate(CH):
+                parts = [ch[:(len(ch) + 1) // 2], ch[(len(ch) + 1) // 2:]] if ci in clamp2 else [ch]
+                for part in parts:
+                    if ci in clamp2:
+                        nl = layout(part)[2]
+                        NY[len(NC)] = min(a.y_max - (nl - 1) * lh / 2, max(a.y, clamp2[ci] + 45 + (nl - 1) * lh / 2))
+                    elif ci in ys:
+                        NY[len(NC)] = ys[ci]
+                    NC.append(part)
+            print(f"  {len(clamp2)} iki satırlık altyazı güvenli alan için tek satıra bölündü")
+            CH, ys = NC, NY
+        left = [(ch[0]['s'], round(ys[i] - (max(a.y, 0)))) for i, ch in enumerate(CH) if i in ys]
         print(f"yüz takibi: {len(ys)}/{len(CH)} karede altyazı çene altına alındı ({fv.name})")
     for ci, ch in enumerate(CH):
         c0 = ch[0]["s"]
         c1 = CH[ci + 1][0]["s"] if ci + 1 < len(CH) else min(end, ch[-1]["e"] + 0.4)
         c1 = min(c1, ch[-1]["e"] + 0.6)
+        c1 = min([c1] + [s0 for s0, s1 in skip if s0 > c0 + 1e-3])   # 18.12.2026: altyazı skip penceresine (hook/kinetic/versus) taşmasın
         if c0 > t + 1e-3:
             seq.append(("empty.png", c0 - t)); t = c0
         for k, w in enumerate(ch):

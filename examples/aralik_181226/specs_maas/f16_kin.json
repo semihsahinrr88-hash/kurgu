@@ -1,0 +1,47 @@
+{
+ "fx": "kinetic_captions",
+ "y": 360,
+ "lines": [
+  [
+   {
+    "w": "Yeni maaşına",
+    "s": "b",
+    "at": 0.05
+   },
+   {
+    "w": "alışmadan",
+    "s": "s",
+    "at": 0.65
+   }
+  ],
+  [
+   {
+    "w": "biriktirdiğin para",
+    "s": "b",
+    "at": 1.15
+   }
+  ],
+  [
+   {
+    "w": "en kolay",
+    "s": "b",
+    "at": 2.19
+   },
+   {
+    "w": "biriken",
+    "s": "a",
+    "at": 2.63
+   },
+   {
+    "w": "paradır",
+    "s": "s",
+    "at": 3.03
+   }
+  ]
+ ],
+ "win": [
+  62.3,
+  3.43
+ ],
+ "theme": "petrol"
+}

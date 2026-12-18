@@ -1,0 +1,21 @@
+{
+ "type": "prop",
+ "prop": "bilanco",
+ "format": "reels",
+ "region": "panel",
+ "step": "1/3",
+ "title": "Bilançoyu aç, *borcu bul*",
+ "head": "Bilanço",
+ "sub": "dönem sonu",
+ "mark": "Borç",
+ "at": [
+  0.15
+ ],
+ "land": 1.7,
+ "duration": 2.33,
+ "win": [
+  42.75,
+  2.33
+ ],
+ "theme": "petrol"
+}

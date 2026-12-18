@@ -333,7 +333,216 @@ def p_alici(spec, C):
     return svg, js
 
 
-PROPS = dict(alici=p_alici, kasa=p_kasa, yasak_para=p_yasak_para, plan_formu=p_plan_formu, para_akisi=p_para_akisi,
+# ---------------------------------------------------------------- 18.12.2026 (maaş + CarrefourSA kurguları)
+def _gear(cx, cy, C, gid="gear"):
+    return (f'<g id="{gid}"><circle cx="{cx}" cy="{cy}" r="30" fill="none" stroke="{C["accent"]}" stroke-width="13" '
+            f'stroke-dasharray="9 7.3"/><circle cx="{cx}" cy="{cy}" r="21" fill="none" stroke="{C["accent"]}" stroke-width="6"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="7" fill="{C["accent"]}"/></g>')
+
+
+def _lock(cx, cy, C, lid="lock", col=None):
+    col = col or C["accent"]
+    return (f'<g id="{lid}" opacity="0"><path d="M{cx-14} {cy-4} v-12 a14 14 0 0 1 28 0 v12" fill="none" stroke="{col}" '
+            f'stroke-width="7" stroke-linecap="round"/><rect x="{cx-22}" y="{cy-6}" width="44" height="36" rx="8" fill="{col}"/>'
+            f'<circle cx="{cx}" cy="{cy+10}" r="5" fill="#FFFFFF"/></g>')
+
+
+def p_talimat(spec, C):
+    """Maaş günü otomatik talimat: Maaş -> (dişli) Otomatik talimat -> Ayrı hesap, para kendiliğinden akar.
+    Alanlar: day ("Her ayın 1'i"), src ("Maaş"), dst ("Ayrı hesap"), amount ("+2.807 TL"), note, at:[maaş, talimat, akış]"""
+    t1, t2, t3 = _at(spec, 3, start=0.35)
+    src = html.escape(spec.get("src", "Maaş")); dst = html.escape(spec.get("dst", "Ayrı hesap"))
+    xs, y, w, h = [150, 460, 770], 200, 250, 150
+    svg = (f'<path id="ln" d="M{xs[0]+w/2} {y} H{xs[2]-w/2}" fill="none" stroke="{C["hair"]}" stroke-width="5" '
+           f'stroke-dasharray="4 14" stroke-linecap="round" opacity="0"/>')
+    for k in range(3):
+        svg += f'<circle id="c{k}" cx="{xs[0]+w/2}" cy="{y}" r="15" fill="{C["accent"]}" opacity="0"/>'
+    cards = [(src, spec.get("day", "Her ayın 1'i")), ("", ""), (dst, spec.get("amount", "+2.807 TL"))]
+    for i, (x, (a, b)) in enumerate(zip(xs, cards)):
+        svg += (f'<g id="k{i}" opacity="0"><rect id="kb{i}" x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="26" '
+                f'fill="{C["bg"]}" stroke="{C["text"]}" stroke-width="3"/>')
+        if i == 1:
+            svg += _gear(x, y - 26, C) + _txt(x, y + 42, "Otomatik", C, size=32, weight=800)
+        else:
+            svg += _txt(x, y - 22, a, C, size=40, weight=900)
+            svg += (_mono(x, y + 34, b, C, size=26) if i == 0 else
+                    _txt(x, y + 34, html.escape(b), C, size=34, weight=900, fill=C["up"], extra='id="amt" opacity="0"'))
+        svg += '</g>'
+    if spec.get("note"):
+        svg += _txt(VB_W / 2, 375, _rich(spec["note"], C), C, size=36, weight=800, extra='id="note" opacity="0"')
+    js = f"tl.to('#ln',{{opacity:1,duration:0.3}},0.2);"
+    for i, t in enumerate([t1, t2, t2 + 0.25]):
+        js += f"tl.fromTo('#k{i}',{{opacity:0,y:20}},{{opacity:1,y:0,duration:0.35,ease:'back.out(1.6)'}},{t:.3f});"
+    js += f"tl.to('#gear',{{rotation:360,svgOrigin:'{xs[1]} {y-26}',duration:2.4,ease:'none',repeat:3}},{t2:.3f});"
+    for k in range(3):
+        tk = t3 + k * 0.32
+        js += (f"tl.set('#c{k}',{{opacity:1}},{tk:.3f});"
+               f"tl.fromTo('#c{k}',{{attr:{{cx:{xs[0]+w/2}}}}},{{attr:{{cx:{xs[2]-w/2}}},duration:0.85,ease:'power1.inOut'}},{tk:.3f});"
+               f"tl.to('#c{k}',{{opacity:0,duration:0.08}},{tk+0.85:.3f});")
+    js += (f"tl.to('#kb2',{{fill:'{C['card_solid']}',stroke:'{C['up']}',duration:0.25}},{t3+0.7:.3f});"
+           f"tl.fromTo('#amt',{{opacity:0,scale:0.7,svgOrigin:'{xs[2]} {y+34}'}},{{opacity:1,scale:1,duration:0.35,ease:'back.out(2.4)'}},{t3+0.75:.3f});"
+           f"tl.to('#note',{{opacity:1,duration:0.3}},{t3+1.2:.3f});")
+    return svg, js
+
+
+def p_iki_hesap(spec, C):
+    """İki hesap yan yana: 'Harcama' (karta bağlı) boşalır, 'Dokunma' (ayrı) dolar ve kilitlenir.
+    Alanlar: left ("Harcama"), left_sub ("kartına bağlı"), right ("Dokunma"), right_sub ("ayrı hesap"), at:[sol, sağ], land (kilit)"""
+    t1, t2 = _at(spec, 2, start=0.3)
+    land = float(spec.get("land", t2 + 1.0))
+    L = (40, 440); R = (480, 880); y0, y1 = 60, 360
+    def card(i, x0, x1, title, sub, col):
+        return (f'<g id="h{i}" opacity="0"><rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="30" fill="{C["bg"]}" '
+                f'stroke="{C["text"]}" stroke-width="3" id="hb{i}"/>'
+                f'{_txt(x0+36, y0+70, title, C, size=46, weight=900, anchor="start", fill=col)}'
+                f'{_mono(x0+38, y0+124, sub, C, size=26, anchor="start")}'
+                f'<rect x="{x0+36}" y="{y0+200}" width="{x1-x0-72}" height="34" rx="17" fill="{C["track"]}"/>')
+    svg = card(0, *L, html.escape(spec.get("left", "Harcama")), spec.get("left_sub", "kartına bağlı"), C["text"])
+    bw = L[1] - L[0] - 72
+    svg += f'<rect id="f0" x="{L[0]+36}" y="{y0+200}" width="{bw}" height="34" rx="17" fill="{C["down"]}"/>'
+    svg += _txt(L[0] + 36, y0 + 272, "harcanıyor", C, size=30, weight=800, anchor="start", fill=C["down"], extra='id="m0" opacity="0"')
+    svg += '</g>'
+    svg += card(1, *R, html.escape(spec.get("right", "Dokunma")), spec.get("right_sub", "ayrı hesap"), C["accent"])
+    svg += f'<rect id="f1" x="{R[0]+36}" y="{y0+200}" width="1" height="34" rx="17" fill="{C["accent"]}"/>'
+    svg += _txt(R[0] + 36, y0 + 272, "birikiyor", C, size=30, weight=800, anchor="start", fill=C["up"], extra='id="m1" opacity="0"')
+    svg += _lock(R[1] - 62, y0 + 62, C) + '</g>'
+    js = (f"tl.fromTo('#h0',{{opacity:0,x:-24}},{{opacity:1,x:0,duration:0.35,ease:'power3.out'}},{t1:.3f});"
+          f"tl.to('#f0',{{attr:{{width:{bw*0.12:.0f}}},duration:{max(1.0, land - t1 - 0.2):.2f},ease:'power1.in'}},{t1+0.3:.3f});"
+          f"tl.to('#m0',{{opacity:1,duration:0.25}},{t1+0.5:.3f});"
+          f"tl.fromTo('#h1',{{opacity:0,x:24}},{{opacity:1,x:0,duration:0.35,ease:'power3.out'}},{t2:.3f});"
+          f"tl.to('#f1',{{attr:{{width:{bw*0.7:.0f}}},duration:{max(0.8, land - t2):.2f},ease:'power2.out'}},{t2+0.25:.3f});"
+          f"tl.to('#m1',{{opacity:1,duration:0.25}},{t2+0.45:.3f});"
+          f"tl.fromTo('#lock',{{opacity:0,scale:1.6,svgOrigin:'{R[1]-62} {y0+62}'}},{{opacity:1,scale:1,duration:0.35,ease:'back.out(2.2)'}},{land:.3f});"
+          f"tl.to('#hb1',{{stroke:'{C['accent']}',strokeWidth:5,duration:0.25}},{land:.3f});")
+    return svg, js
+
+
+def p_oran(spec, C):
+    """Zam gelince birikim oranı artar: maaş çubuğu uzar, birikim dilimi büyür.
+    Alanlar: old ("Bugünkü maaş"), new ("Zamlı maaş"), pct ("%10"), up ("oran ↑"), chip ("Zam"), at:[eski, zam], land (dilim büyür)"""
+    t1, t2 = _at(spec, 2, start=0.3)
+    land = float(spec.get("land", t2 + 0.7))
+    x0, w_old, w_new, bh = 60, 560, 800, 74
+    ys = [120, 300]
+    sl_old, sl_new = 70, 180
+    svg = ""
+    for i, (y, lab) in enumerate(zip(ys, [spec.get("old", "Bugünkü maaş"), spec.get("new", "Zamlı maaş")])):
+        svg += (f'<g id="r{i}" opacity="0">{_mono(x0, y-66, lab, C, size=28, anchor="start")}'
+                f'<rect id="b{i}" x="{x0}" y="{y-bh/2}" width="{w_old}" height="{bh}" rx="18" fill="{C["card_solid"]}" stroke="{C["text"]}" stroke-width="3"/>'
+                f'<rect id="s{i}" x="{x0+w_old-sl_old}" y="{y-bh/2}" width="{sl_old}" height="{bh}" rx="18" fill="{C["accent"]}"/>'
+                f'{_txt(x0+w_old-sl_old/2, y+2, html.escape(spec.get("pct", "%10")), C, size=30, weight=900, fill="#FFFFFF", extra=f"id=\"p{i}\"")}</g>')
+    svg += (f'<g id="chip" opacity="0"><rect x="{x0+w_new-150}" y="{ys[1]-150}" width="150" height="64" rx="32" fill="{C["up"]}"/>'
+            f'{_txt(x0+w_new-75, ys[1]-117, html.escape(spec.get("chip", "Zam")), C, size=32, weight=900, fill="#FFFFFF")}</g>')
+    svg += _txt(x0 + w_new - sl_new / 2, ys[1] + 82, html.escape(spec.get("up", "oran ↑")), C, size=34, weight=900,
+                fill=C["accent"], extra='id="up" opacity="0"')
+    js = (f"tl.fromTo('#r0',{{opacity:0,y:16}},{{opacity:1,y:0,duration:0.35,ease:'power3.out'}},{t1:.3f});"
+          f"tl.fromTo('#r1',{{opacity:0,y:16}},{{opacity:1,y:0,duration:0.35,ease:'power3.out'}},{t2-0.2:.3f});"
+          f"tl.fromTo('#chip',{{opacity:0,scale:0.6,svgOrigin:'{x0+w_new-75} {ys[1]-117}'}},{{opacity:1,scale:1,duration:0.3,ease:'back.out(2.4)'}},{t2:.3f});"
+          f"tl.to('#b1',{{attr:{{width:{w_new}}},duration:0.6,ease:'power3.out'}},{t2+0.05:.3f});"
+          f"tl.to('#s1',{{attr:{{x:{x0+w_new-sl_old}}},duration:0.6,ease:'power3.out'}},{t2+0.05:.3f});"
+          f"tl.to('#p1',{{attr:{{x:{x0+w_new-sl_old/2}}},duration:0.6,ease:'power3.out'}},{t2+0.05:.3f});"
+          f"tl.to('#s1',{{attr:{{x:{x0+w_new-sl_new},width:{sl_new}}},duration:0.5,ease:'power2.out'}},{land:.3f});"
+          f"tl.to('#p1',{{attr:{{x:{x0+w_new-sl_new/2}}},opacity:0,duration:0.3}},{land:.3f});"
+          f"tl.fromTo('#up',{{opacity:0,y:-10}},{{opacity:1,y:0,duration:0.3}},{land+0.2:.3f});")
+    return svg, js
+
+
+def p_kesinti(spec, C):
+    """Şelale: şirket değeri -> borçlar düşülür -> hisse sahibine kalan sıfırın altına iner.
+    Alanlar: value ("325 mn $"), labels (["Şirket değeri","Borçlar","Hisseye kalan"]), neg ("eksi"), at:[değer, borç], land (sonuç)"""
+    t1, t2 = _at(spec, 2, start=0.3)
+    land = float(spec.get("land", t2 + 1.0))
+    labs = spec.get("labels") or ["Şirket değeri", "Borçlar", "Hisseye kalan"]
+    zero, top, bot = 255, 60, 330
+    xs = [(100, 280), (370, 550), (640, 820)]
+    svg = (f'<line id="zl" x1="50" y1="{zero}" x2="870" y2="{zero}" stroke="{C["text"]}" stroke-width="3" opacity="0"/>'
+           f'{_mono(40, zero, "0", C, size=26, anchor="end", extra=chr(32)+"id=\"z0\" opacity=\"0\"")}'
+           f'<path id="d1" d="M{xs[0][1]} {top} H{xs[1][0]}" stroke="{C["muted"]}" stroke-width="3" stroke-dasharray="6 8" opacity="0"/>'
+           f'<path id="d2" d="M{xs[1][1]} {bot} H{xs[2][0]}" stroke="{C["muted"]}" stroke-width="3" stroke-dasharray="6 8" opacity="0"/>'
+           f'<rect id="b0" x="{xs[0][0]}" y="{top}" width="{xs[0][1]-xs[0][0]}" height="{zero-top}" rx="10" fill="{C["accent"]}"/>'
+           f'<rect id="b1" x="{xs[1][0]}" y="{top}" width="{xs[1][1]-xs[1][0]}" height="{bot-top}" rx="10" fill="{C["down"]}" opacity="0.92"/>'
+           f'<rect id="b2" x="{xs[2][0]}" y="{zero}" width="{xs[2][1]-xs[2][0]}" height="{bot-zero}" rx="10" fill="{C["down"]}"/>'
+           f'{_txt(sum(xs[0])/2, top-30, html.escape(spec.get("value", "325 mn $")), C, size=38, weight=900, extra="id=\"v0\" opacity=\"0\"")}'
+           f'{_txt(sum(xs[1])/2, (top+bot)/2, "−", C, size=90, weight=900, fill="#FFFFFF", extra="id=\"v1\" opacity=\"0\"")}'
+           f'{_txt(sum(xs[2])/2, bot+44, html.escape(spec.get("neg", "eksi")), C, size=40, weight=900, fill=C["down"], extra="id=\"v2\" opacity=\"0\"")}')
+    for i, ((a, b), lab) in enumerate(zip(xs, labs)):
+        svg += _txt((a + b) / 2, 418, html.escape(lab), C, size=30, weight=800, extra=f'id="l{i}" opacity="0"')
+    js = (f"tl.to(['#zl','#z0'],{{opacity:1,duration:0.3}},0.15);"
+          f"tl.fromTo('#b0',{{scaleY:0,svgOrigin:'{sum(xs[0])/2} {zero}'}},{{scaleY:1,duration:0.55,ease:'power3.out'}},{t1:.3f});"
+          f"tl.to(['#v0','#l0'],{{opacity:1,duration:0.3}},{t1+0.35:.3f});"
+          f"tl.to('#d1',{{opacity:1,duration:0.2}},{t2-0.1:.3f});"
+          f"tl.fromTo('#b1',{{scaleY:0,svgOrigin:'{sum(xs[1])/2} {top}'}},{{scaleY:1,duration:0.7,ease:'power2.in'}},{t2:.3f});"
+          f"tl.to(['#v1','#l1'],{{opacity:1,duration:0.3}},{t2+0.5:.3f});"
+          f"tl.to('#d2',{{opacity:1,duration:0.2}},{land-0.1:.3f});"
+          f"tl.fromTo('#b2',{{scaleY:0,svgOrigin:'{sum(xs[2])/2} {zero}'}},{{scaleY:1,duration:0.45,ease:'back.out(1.8)'}},{land:.3f});"
+          f"tl.fromTo(['#v2','#l2'],{{opacity:0,y:-8}},{{opacity:1,y:0,duration:0.3}},{land+0.3:.3f});")
+    return svg, js
+
+
+def p_bilanco(spec, C):
+    """Bilanço sayfası açılır, satırlar dolar, land'de borç satırları vurgulanır + 'Borç' parantezi.
+    Alanlar: rows ([[etiket, vurgu?],...]), mark ("Borç"), at:[sayfa], land"""
+    (t1,) = _at(spec, 1, start=0.3)
+    land = float(spec.get("land", t1 + 1.2))
+    rows = spec.get("rows") or [["Nakit ve benzerleri", False], ["Ticari alacaklar", False],
+                                ["Finansal borçlar · kısa", True], ["Finansal borçlar · uzun", True]]
+    x0, x1, y0 = 90, 720, 20
+    svg = (f'<g id="doc" opacity="0"><rect x="{x0}" y="{y0}" width="{x1-x0}" height="410" rx="26" fill="{C["bg"]}" stroke="{C["text"]}" stroke-width="3"/>'
+           f'{_txt(x0+40, y0+56, html.escape(spec.get("head", "Bilanço")), C, size=42, weight=900, anchor="start")}'
+           f'{_mono(x1-40, y0+58, spec.get("sub", "dönem sonu"), C, size=24, anchor="end")}'
+           f'<line x1="{x0+30}" y1="{y0+96}" x2="{x1-30}" y2="{y0+96}" stroke="{C["hair"]}" stroke-width="3"/></g>')
+    js = f"tl.fromTo('#doc',{{opacity:0,y:30,rotation:-2,svgOrigin:'{(x0+x1)/2} {y0+200}'}},{{opacity:1,y:0,rotation:0,duration:0.45,ease:'power3.out'}},{t1:.3f});"
+    hi = []
+    for i, (lab, h) in enumerate(rows):
+        y = y0 + 145 + i * 70
+        svg += (f'<g id="rw{i}" opacity="0"><rect id="rh{i}" x="{x0+22}" y="{y-29}" width="{x1-x0-44}" height="58" rx="14" fill="{C["accent"]}" opacity="0"/>'
+                f'{_txt(x0+44, y+1, html.escape(lab), C, size=30, weight=700, anchor="start", extra=f"id=\"rt{i}\"")}'
+                f'<rect x="{x1-170}" y="{y-9}" width="120" height="18" rx="9" fill="{C["track"]}"/></g>')
+        js += f"tl.fromTo('#rw{i}',{{opacity:0,x:-14}},{{opacity:1,x:0,duration:0.25}},{t1+0.3+i*0.12:.3f});"
+        if h:
+            hi.append((i, y))
+    for i, y in hi:
+        js += (f"tl.to('#rh{i}',{{opacity:1,duration:0.25}},{land:.3f});"
+               f"tl.to('#rt{i}',{{fill:'#FFFFFF',fontWeight:800,duration:0.25}},{land:.3f});")
+    if hi:
+        ya, yb = hi[0][1] - 29, hi[-1][1] + 29
+        svg += (f'<path id="br" d="M{x1+18} {ya} h20 V{yb} h-20" fill="none" stroke="{C["accent"]}" stroke-width="6" '
+                f'stroke-linecap="round" stroke-linejoin="round" opacity="0"/>'
+                f'{_txt(x1+62, (ya+yb)/2, html.escape(spec.get("mark", "Borç")), C, size=40, weight=900, anchor="start", fill=C["accent"], extra="id=\"mk\" opacity=\"0\"")}')
+        js += (f"tl.to('#br',{{opacity:1,duration:0.25}},{land+0.15:.3f});"
+               f"tl.fromTo('#mk',{{opacity:0,x:-10}},{{opacity:1,x:0,duration:0.3}},{land+0.25:.3f});")
+    return svg, js
+
+
+def p_kat_kat(spec, C):
+    """Net borç sütunu vs 1 yıllık kâr bloğu; kâr blokları üst üste dizilir ama borca yetişmez -> 'kat kat'.
+    Alanlar: left ("Net borç"), right ("1 yıllık faaliyet kârı"), word ("kat kat"), n (6), at:[sütunlar, dizilme], land (kelime)"""
+    t1, t2 = _at(spec, 2, start=0.3)
+    land = float(spec.get("land", t2 + 1.4))
+    n = int(spec.get("n", 6))
+    base, top = 370, 50
+    bx, kx, bw = (130, 330), (590, 790), 200
+    blk = (base - top) / (n + 0.4)
+    svg = (f'<line x1="60" y1="{base}" x2="860" y2="{base}" stroke="{C["text"]}" stroke-width="3" id="bl" opacity="0"/>'
+           f'<rect id="db" x="{bx[0]}" y="{top}" width="{bw}" height="{base-top}" rx="12" fill="{C["down"]}"/>'
+           f'{_txt(sum(bx)/2, base+40, html.escape(spec.get("left", "Net borç")), C, size=32, weight=900, extra="id=\"dl\" opacity=\"0\"")}'
+           f'{_txt(sum(kx)/2, base+40, html.escape(spec.get("right", "1 yıllık faaliyet kârı")), C, size=28, weight=800, extra="id=\"kl\" opacity=\"0\"")}')
+    js = (f"tl.to('#bl',{{opacity:1,duration:0.2}},0.1);"
+          f"tl.fromTo('#db',{{scaleY:0,svgOrigin:'{sum(bx)/2} {base}'}},{{scaleY:1,duration:0.6,ease:'power3.out'}},{t1:.3f});"
+          f"tl.to(['#dl','#kl'],{{opacity:1,duration:0.3}},{t1+0.3:.3f});")
+    for k in range(n):
+        y = base - (k + 1) * blk
+        op = 1 if k == 0 else 0.55
+        svg += f'<rect id="kb{k}" x="{kx[0]}" y="{y+3:.1f}" width="{bw}" height="{blk-6:.1f}" rx="10" fill="{C["accent"]}" opacity="0"/>'
+        tk = (t1 + 0.35) if k == 0 else (t2 + (k - 1) * max(0.18, (land - t2 - 0.2) / max(1, n - 1)))
+        js += f"tl.fromTo('#kb{k}',{{opacity:0,y:-40}},{{opacity:{op},y:0,duration:0.28,ease:'power2.out'}},{tk:.3f});"
+    svg += _txt(460, 150, html.escape(spec.get("word", "kat kat")), C, size=56, weight=900, fill=C["down"], extra='id="kw" opacity="0"')
+    js += f"tl.fromTo('#kw',{{opacity:0,scale:0.6,svgOrigin:'460 150'}},{{opacity:1,scale:1,duration:0.35,ease:'back.out(2.4)'}},{land:.3f});"
+    return svg, js
+
+
+PROPS = dict(talimat=p_talimat, iki_hesap=p_iki_hesap, oran=p_oran, kesinti=p_kesinti, bilanco=p_bilanco, kat_kat=p_kat_kat,
+             alici=p_alici, kasa=p_kasa, yasak_para=p_yasak_para, plan_formu=p_plan_formu, para_akisi=p_para_akisi,
              risk=p_risk, odak=p_odak, yonetim=p_yonetim)
 
 

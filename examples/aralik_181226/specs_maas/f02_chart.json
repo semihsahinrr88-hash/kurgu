@@ -1,0 +1,33 @@
+{
+ "fx": "chart_grow",
+ "value": 33690,
+ "decimals": 0,
+ "suffix": "",
+ "label": "TL · 12 ayda, faizsiz",
+ "bars": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "land": 2.4,
+ "win": [
+  7.75,
+  4.85
+ ],
+ "theme": "petrol",
+ "box": [
+  70,
+  235,
+  940,
+  430
+ ]
+}

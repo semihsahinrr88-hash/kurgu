@@ -1,0 +1,10 @@
+{
+ "fx": "zoom_through",
+ "cut": 0.25,
+ "point": [
+  560,
+  420
+ ],
+ "cut_of": 7,
+ "theme": "petrol"
+}

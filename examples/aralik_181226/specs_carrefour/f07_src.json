@@ -1,0 +1,15 @@
+{
+ "fx": "source_card",
+ "site": "KAP",
+ "eyebrow": "Sabancı Holding · 31.07.2026",
+ "text": "Carrefoursa'nın 325.000.000 USD olarak belirlenen toplam şirket değerinin, sözleşmede belirtilen şartlara uygun şekilde kapanış tarihindeki net borç…",
+ "highlight": "325.000.000 USD",
+ "circle": "net borç",
+ "url": "https://kap.org.tr/tr/api/BildirimPdf/1641761",
+ "at": 0.6,
+ "win": [
+  20.0,
+  2.67
+ ],
+ "theme": "petrol"
+}

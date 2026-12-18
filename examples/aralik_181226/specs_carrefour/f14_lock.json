@@ -1,0 +1,19 @@
+{
+ "fx": "locked_list",
+ "eyebrow": "3 adım",
+ "title": "Kendi hisseni *kontrol et*",
+ "items": [
+  "Borcu bul",
+  "Nakdi çıkar: net borç",
+  "Kârla kıyasla"
+ ],
+ "opened": 0,
+ "unlock": null,
+ "at": 0.3,
+ "y": 240,
+ "win": [
+  40.75,
+  2.0
+ ],
+ "theme": "petrol"
+}

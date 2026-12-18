@@ -1,0 +1,19 @@
+{
+ "fx": "locked_list",
+ "eyebrow": "Önce kendine öde",
+ "title": "Sırayı *değiştiren* 3 adım",
+ "items": [
+  "Otomatik talimat",
+  "Ayrı hesap",
+  "Zamda oranı artır"
+ ],
+ "opened": 0,
+ "unlock": null,
+ "at": 0.3,
+ "y": 240,
+ "win": [
+  34.55,
+  2.86
+ ],
+ "theme": "petrol"
+}

@@ -1,0 +1,26 @@
+{
+ "fx": "versus",
+ "eyebrow": "KAP · 31.07 ve 23.10.2026",
+ "left": {
+  "label": "Şirket değeri",
+  "num": 325,
+  "icon": "bina"
+ },
+ "right": {
+  "label": "Sabancı'nın payı",
+  "num": 0,
+  "value": "0"
+ },
+ "unit": " milyon $",
+ "stamp": "Üstüne 91,95 milyon $ ödedi",
+ "at": [
+  0.15,
+  0.55
+ ],
+ "stamp_at": 2.67,
+ "win": [
+  28.3,
+  4.29
+ ],
+ "theme": "petrol"
+}

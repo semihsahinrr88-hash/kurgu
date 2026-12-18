@@ -1,0 +1,25 @@
+{
+ "type": "prop",
+ "prop": "kesinti",
+ "format": "reels",
+ "region": "panel",
+ "title": "Önce *borçlar* ödeniyor",
+ "value": "325 mn $",
+ "labels": [
+  "Şirket değeri",
+  "Borçlar",
+  "Hisseye kalan"
+ ],
+ "neg": "eksi",
+ "at": [
+  0.2,
+  0.75
+ ],
+ "land": 4.45,
+ "duration": 5.18,
+ "win": [
+  22.67,
+  5.18
+ ],
+ "theme": "petrol"
+}

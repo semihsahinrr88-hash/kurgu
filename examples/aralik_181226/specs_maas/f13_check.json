@@ -1,0 +1,21 @@
+{
+ "fx": "checklist",
+ "title": "İlk hedef: acil durum parası",
+ "items": [
+  "Birkaç aylık zorunlu gider",
+  "Sonra yatırım"
+ ],
+ "at": [
+  3.7,
+  5.25
+ ],
+ "compact": true,
+ "y": 240,
+ "x": 70,
+ "w": 940,
+ "win": [
+  53.3,
+  6.3
+ ],
+ "theme": "petrol"
+}

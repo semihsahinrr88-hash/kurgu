@@ -1,0 +1,26 @@
+{
+ "fx": "headline_wall",
+ "items": [
+  {
+   "cat": "Sözcü",
+   "date": "Ekim 2026",
+   "text": "Türkiye'nin dev marketini satıp üstüne para ödediler"
+  },
+  {
+   "cat": "hisse.net",
+   "date": "Ekim 2026",
+   "text": "Sabancı sattığı hisselerden para kazanmadı, 92 milyon dolar ödedi"
+  }
+ ],
+ "at": [
+  0.1,
+  0.9
+ ],
+ "win": [
+  7.95,
+  3.09
+ ],
+ "theme": "petrol",
+ "y": 228,
+ "w": 640
+}

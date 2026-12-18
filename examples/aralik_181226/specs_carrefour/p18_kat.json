@@ -1,0 +1,23 @@
+{
+ "type": "prop",
+ "prop": "kat_kat",
+ "format": "reels",
+ "region": "panel",
+ "step": "3/3",
+ "title": "Net borcu *kârla* kıyasla",
+ "left": "Net borç",
+ "right": "1 yıllık faaliyet kârı",
+ "word": "kat kat",
+ "n": 6,
+ "at": [
+  0.3,
+  3.4
+ ],
+ "land": 4.98,
+ "duration": 6.16,
+ "win": [
+  48.05,
+  6.16
+ ],
+ "theme": "petrol"
+}

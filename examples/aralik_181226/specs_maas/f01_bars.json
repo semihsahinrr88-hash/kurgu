@@ -1,0 +1,29 @@
+{
+ "fx": "bars",
+ "eyebrow": "Net asgari ücret · 2026 · ÇSGB",
+ "rows": [
+  {
+   "label": "Maaş",
+   "value": "28.075 TL",
+   "frac": 0.62,
+   "muted": true
+  },
+  {
+   "label": "%10'u kenara",
+   "value": "2.807 TL",
+   "frac": 0.062
+  }
+ ],
+ "at": [
+  0.35,
+  5.1
+ ],
+ "badge": "maaş günü",
+ "badge_at": 5.5,
+ "y": 240,
+ "theme": "petrol",
+ "win": [
+  0.6,
+  6.85
+ ]
+}

@@ -286,6 +286,10 @@ class Versus(Base):
                     yy = base_y - h + (150 if side.get("icon") == "bina" else 30)
                     yy = min(yy, base_y - 80)
                     im.alpha_composite(tt, (int(x0 + 150 - tt.width / 2), int(yy)))
+            elif p > 0.15:  # 18.12.2026: sıfır değer (ör. 'Sabancı'nın payı 0') — ince taban + büyük rakam
+                d.rectangle([x0, base_y - 8, x0 + 300, base_y], fill=col)
+                tt = text_img(side.get("value") or (fmt_tr(0.0) + unit), font("black", 120), self.acc)
+                im.alpha_composite(tt, (int(x0 + 150 - tt.width / 2), int(base_y - 40 - tt.height)))
             lab = text_img(side.get("label", ""), font("xb", 44), GREY if k == 0 else self.acc)
             im.alpha_composite(lab, (int(x0 + 150 - lab.width / 2), base_y + 24))
         out = np.asarray(im.convert("RGB"), np.float32)

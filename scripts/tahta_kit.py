@@ -369,6 +369,40 @@ def cikartma_sprite(ad, boyut=220, mod="renkli", rgb=(44, 62, 140), kenar=14):
     return Image.fromarray(im, "RGBA")
 
 
+def _arka_plan_sil(rgb: np.ndarray, tol=22):
+    """düz açık zeminli (beyaz/gri) fotoğraf: kenarlardan taşan zemin rengini sil → alfa 0-255"""
+    h, w = rgb.shape[:2]
+    m = np.zeros((h + 2, w + 2), np.uint8)
+    img = rgb.copy()
+    for (x, y) in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
+        if m[y + 1, x + 1] == 0 and rgb[y, x].mean() > 180:
+            cv2.floodFill(img, m, (x, y), 0, (tol,) * 3, (tol,) * 3, cv2.FLOODFILL_MASK_ONLY | (255 << 8) | 8)
+    bg = m[1:-1, 1:-1] > 0
+    a = np.where(bg, 0, 255).astype(np.uint8)
+    a = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    return cv2.GaussianBlur(a, (0, 0), 0.8)
+
+
+@lru_cache(maxsize=64)
+def foto_sprite(path, boyut=240, kenar=14):
+    """fotoğraf → beyaz kenarlı, gölgeli çıkartma (referanstaki gerçek nesne çıkartmaları gibi).
+    Şeffaf PNG'de kendi alfası kullanılır; değilse düz açık zemin silinir (Pixabay'de 'isolated/transparent' seç)."""
+    im = Image.open(path).convert("RGBA")
+    a = np.array(im)
+    if a[..., 3].min() > 250:
+        a[..., 3] = _arka_plan_sil(a[..., :3])
+    ys, xs = np.where(a[..., 3] > 20)
+    if len(xs):
+        a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = a.shape[:2]
+    sc = boyut / max(h, w)
+    a = cv2.resize(a, (max(2, int(w * sc)), max(2, int(h * sc))), interpolation=cv2.INTER_AREA)
+    a[..., :3] = np.where(a[..., 3:4] > 0, a[..., :3], 255)
+    pad = 4
+    a = cv2.copyMakeBorder(a, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(255, 255, 255, 0))
+    return Image.fromarray(_beyaz_kenar(a, kenar), "RGBA")
+
+
 def resim_sprite(path, genislik=420, kenar=10, golge=True, yuvarlak=0):
     """ekran görüntüsü / görsel → beyaz çerçeveli, gölgeli kart (RGBA PIL)"""
     im = Image.open(path).convert("RGBA")

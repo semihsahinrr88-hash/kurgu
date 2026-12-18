@@ -294,7 +294,7 @@ Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; u
 ### 9c. Malzeme kuralları
 - **Grafik:** gerçek veriyle `grafik` öğesi (BorsaMCP `get_historical_data` ya da Semih'in TradingView/Midas ekran görüntüsü `ekran` olarak). Örnek/varsayımsal veri kullanırsan kartta "örnek" yaz ve Semih'e söyle.
 - **Haber/KAP:** Claude kendisi bulur (Stüdyo 1 §4e kuralı aynen: gerçek kaynak, birebir metin, uydurma yok); ekran görüntüsünü `ekran` ile iğnele, önemli cümleye `fosfor`/`daire`, kaynağı `not` ile yaz. Haberin tamamı değil, başlık + 1-2 cümle.
-- **Çıkartmalar:** önce `tahta_kit` kütüphanesi; eksikse aynı DSL ile yeni çıkartma ekle + push. Mem/tepki görselleri (hak sahibi belirsiz) kullanılmaz.
+- **Çıkartmalar (Semih onayı 19.12.2026):** NESNELERDE gerçek fotoğraf çıkartması öncelikli (altın, petrol varili, uçak, banknot, ev…): `python3 foto_cikartma.py "gold bullion" -n 8 -o edit/s2/aday/altin` → Pixabay'den aday indirir (şeffaf önce, sonra beyaz zemin), arka planı siler, beyaz kenarlı çıkartma önizlemeli `aday_sayfa.jpg` yapar; spec'te `{"tip": "cikartma", "resim": "aday/altin/aday_03.png"}`. KAVRAMLARDA (risk, hedef, zaman, kişi, soru) `tahta_kit` çizimleri / `ikon`. 26 parçalık çizim seti sadece başlangıç: her videoda konuya özel yeni çizim gerekirse DSL ile ekle + push (kütüphane büyür); gerekirse ücretsiz ikon setleri (Tabler/Lucide, MIT) kalem çizgisine uyarlanabilir. Adayları storyboard'la Semih'e göster, o seçer — önce alakasızları ele. Logo/marka görünen (havayolu boyası, ürün etiketi) ya da tanınır insan yüzlü adaylar ELENİR. Arama İngilizce yapılır. Pixabay anahtarı `~/.config/borsasemih/pixabay_key` (repoya yazılmaz). Mem/tepki görselleri (hak sahibi belirsiz) kullanılmaz.
 - **Kişiler:** tanınmış kişilerin fotoğrafı internetten alınmaz; `cikartma kisi` + `not` isim. Semih kullanma hakkı olan bir fotoğraf gönderirse `ekran` ya da çıkartma yapılabilir.
 
 ### 9d. Ses
@@ -327,7 +327,7 @@ python3 s2_birlestir.py bitir <edit> --stage1 edit/s2_stage1.mp4 --kcap edit/kca
 - [ ] Hook (video modu) + tahta + kapanış aralıkları cümle sınırında; tahta toplamın ~%60-75'i.
 - [ ] Her tahta için kare sayfası (`--still`) Semih'e gitti; öğeler TAHTA ALANI içinde, yazılar normal yazım, Türkçe karakterler doğru.
 - [ ] Rakamlar kaynaklı; grafik verisi gerçek (örnekse "örnek" yazıyor); KAP/haber birebir + kaynak notu.
-- [ ] Kişi fotoğrafı / logo / mem / B-roll yok.
+- [ ] Kişi fotoğrafı / logo / mem / B-roll yok; nesneler gerçek fotoğraf çıkartması (adaylar Semih'e gösterildi), kavramlar çizim.
 - [ ] Kalem sesi her öğede var, seviye konuşmanın ~10 dB altı; final -14 LUFS, ≤ -1 dBTP.
 - [ ] Altyazı `--stil s2`, yüze binmiyor, tahta aralığında göğüste.
 - [ ] `qa_final.py` + kare sayfasına bak.

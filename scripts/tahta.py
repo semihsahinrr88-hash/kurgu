@@ -24,7 +24,7 @@ Spec:
   kutu   x, y, w, h, renk, kalinlik(5), sure(0.55), dolgu(renk)
   daire  x, y, rx, ry, renk, kalinlik(6), sure(0.45)
   kume   x0, x1, y, yon(1 uç aşağı | -1 uç yukarı), renk, sure
-  cikartma  ad (tahta_kit.py liste), x, y, boyut(200), aci
+  cikartma  ad (tahta_kit.py liste) | resim (fotoğraf: foto_cikartma.py, nesneler için ÖNCELİKLİ), x, y, boyut(200), aci
   ikon   ad, x, y, boyut(150), renk, sure(0.45)   — çıkartmanın kalemle çizilen hali
   ekran  resim (yol), x, y, w(520), aci(-2), tasi {t, x, y, w}   — KAP/haber/grafik ekran görüntüsü
   grafik x, y, w(460), h(300), baslik, deger, veri[..] | veri_dosya, isaret(index), aci, sure(1.0)
@@ -47,7 +47,7 @@ from PIL import Image, ImageDraw
 _B = Path(__file__).resolve().parent
 sys.path.insert(0, str(_B))
 from tahta_kit import (W, H, KALEM, FOSFOR, kagit, renk, c4, clamp, ramp, out3, inout, back, yazi_sprite, pil2surf,
-                       titrek, egri, elips, kume, kismi_yol, ok_basi, cikartma_sprite, resim_sprite, font, SesIzi)
+                       titrek, egri, elips, kume, kismi_yol, ok_basi, cikartma_sprite, resim_sprite, foto_sprite, font, SesIzi)
 
 FPS = 30
 
@@ -280,6 +280,8 @@ class Pop(Oge):
 
 class Cikartma(Pop):
     def sprite(self):
+        if self.s.get("resim"):   # gerçek fotoğraf çıkartması (foto_cikartma.py ile Pixabay'den)
+            return foto_sprite(self.s["resim"], int(self.s.get("boyut", 240)))
         return cikartma_sprite(self.s["ad"], int(self.s.get("boyut", 200)))
 
 

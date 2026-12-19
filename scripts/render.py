@@ -842,6 +842,11 @@ def main() -> None:
         base_name = "base.mp4"
     base_path = edit_dir / base_name
     concat_segments(segment_paths, base_path, edit_dir)
+    # Ses: concat -c copy her AAC parçada ~21 ms biriktiriyordu (31 kesimde ses dudaktan 0,6 sn geri,
+    # 19.12.2026 Semih yakaladı). Sesi ham kaynaktan PCM, her klibin kare süresine hizalı yeniden kur.
+    import ses_onar
+    ses_onar.duzelt(base_path, [(resolve_path(edl["sources"][r["source"]], edit_dir), float(r["start"]))
+                                for r in edl["ranges"]], segment_paths)
 
     # 3. Subtitles: build if requested, resolve final path
     subs_path: Path | None = None

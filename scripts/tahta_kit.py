@@ -33,6 +33,26 @@ FOSFOR = {"sari": (255, 226, 92), "pembe": (255, 170, 190), "yesil": (170, 230, 
           "turuncu": (255, 196, 140), "mavi": (170, 205, 255)}
 KAGIT = (242, 238, 231)
 
+# ── Tema (19.12.2026, Semih "renkler ve yazı tipi bana göre değil"): STUDIO2_TEMA=petrol | koyu ──
+import os as _os
+TEMA = _os.environ.get("STUDIO2_TEMA", "koyu")   # 19.12.2026 Semih: koyu tahta (C) seçildi
+_TEMALAR = {
+    "petrol": {"kagit": (243, 244, 242), "sans": True,
+               "kalem": {"kirmizi": (200, 70, 61), "lacivert": (20, 38, 43), "yesil": (31, 138, 91), "turuncu": (15, 124, 140),
+                         "murekkep": (74, 90, 94), "pembe": (15, 124, 140), "mavi": (15, 124, 140)},
+               "fosfor": {"sari": (191, 230, 234), "yesil": (196, 236, 214), "pembe": (191, 230, 234), "turuncu": (191, 230, 234)}},
+    "koyu": {"kagit": (19, 38, 42), "sans": True,
+             "kalem": {"kirmizi": (255, 122, 107), "lacivert": (242, 238, 231), "yesil": (110, 220, 154), "turuncu": (53, 194, 210),
+                       "murekkep": (169, 188, 192), "pembe": (53, 194, 210), "mavi": (53, 194, 210)},
+             "fosfor": {"sari": (40, 96, 104), "yesil": (34, 92, 70), "pembe": (40, 96, 104), "turuncu": (40, 96, 104)}},
+}
+if TEMA in _TEMALAR:
+    _t = _TEMALAR[TEMA]
+    KAGIT = _t["kagit"]
+    KALEM.update(_t["kalem"])
+    FOSFOR.update(_t["fosfor"])
+SANS = _TEMALAR.get(TEMA, {}).get("sans", False)
+
 
 def renk(r, d="lacivert"):
     if r is None:
@@ -85,6 +105,10 @@ def kagit(seed=1):
 
 # ───────────── yazı ─────────────
 def font(kind, size):
+    if SANS and kind in ("el", "kalem"):   # tema: el yazısı yerine Montserrat (Caveat'ten geniş → küçült)
+        if kind == "el":
+            return ImageFont.truetype(str(FONTS / "Montserrat-SemiBold.ttf"), max(12, int(size * 0.86)))
+        return ImageFont.truetype(str(FONTS / "Montserrat-ExtraBold.ttf"), max(12, int(size * 0.74)))
     if kind == "el":   # küçük notlar: Caveat 600
         f = ImageFont.truetype(str(FONTS / "Caveat.ttf"), size)
         try:

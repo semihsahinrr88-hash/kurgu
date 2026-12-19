@@ -1,0 +1,121 @@
+{
+ "mod": "video",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 1.6,
+   "x": 120,
+   "y": 250,
+   "w": 840,
+   "h": 250,
+   "renk": "kirmizi",
+   "cam": true,
+   "baslik": "doğru sistem bile",
+   "alt": "art arda 10 kayıp",
+   "alt_t": 4.6,
+   "baslik_boy": 56,
+   "alt_boy": 46,
+   "baslik_h": 140
+  },
+  {
+   "tip": "ikon",
+   "t": 4.75,
+   "ad": "carpi",
+   "x": 190,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 4.83,
+   "ad": "carpi",
+   "x": 268,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 4.91,
+   "ad": "carpi",
+   "x": 346,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 4.99,
+   "ad": "carpi",
+   "x": 424,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.07,
+   "ad": "carpi",
+   "x": 502,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.15,
+   "ad": "carpi",
+   "x": 580,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.23,
+   "ad": "carpi",
+   "x": 658,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.31,
+   "ad": "carpi",
+   "x": 736,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.39,
+   "ad": "carpi",
+   "x": 814,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  },
+  {
+   "tip": "ikon",
+   "t": 5.47,
+   "ad": "carpi",
+   "x": 892,
+   "y": 440,
+   "boyut": 60,
+   "renk": "kirmizi",
+   "sure": 0.22
+  }
+ ]
+}

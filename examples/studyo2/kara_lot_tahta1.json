@@ -1,0 +1,442 @@
+{
+ "mod": "tahta",
+ "giris": "kucul",
+ "cikis": "buyu",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 0.6,
+   "x": 90,
+   "y": 240,
+   "w": 900,
+   "h": 110,
+   "renk": "gri",
+   "baslik": "100.000 TL portföy örneği",
+   "baslik_boy": 56,
+   "baslik_h": 110
+  },
+  {
+   "tip": "ok",
+   "t": 2.9,
+   "bas": [
+    110,
+    420
+   ],
+   "uc": [
+    170,
+    420
+   ],
+   "bukum": 0.0,
+   "renk": "yesil",
+   "kalinlik": 5
+  },
+  {
+   "tip": "yazi",
+   "t": 3.01,
+   "metin": "en fazla kayıp: %1 = 1.000 TL",
+   "x": 190,
+   "y": 420,
+   "boy": 66,
+   "renk": "lacivert",
+   "hiza": "l"
+  },
+  {
+   "tip": "ok",
+   "t": 6.15,
+   "bas": [
+    110,
+    510
+   ],
+   "uc": [
+    170,
+    510
+   ],
+   "bukum": 0.0,
+   "renk": "turuncu",
+   "kalinlik": 5
+  },
+  {
+   "tip": "yazi",
+   "t": 6.27,
+   "metin": "giriş 50 TL",
+   "x": 190,
+   "y": 510,
+   "boy": 66,
+   "renk": "lacivert",
+   "hiza": "l"
+  },
+  {
+   "tip": "yazi",
+   "t": 7.12,
+   "metin": "stop 45 TL",
+   "x": 520,
+   "y": 510,
+   "boy": 66,
+   "renk": "kirmizi",
+   "hiza": "l"
+  },
+  {
+   "tip": "ok",
+   "t": 9.8,
+   "bas": [
+    110,
+    600
+   ],
+   "uc": [
+    170,
+    600
+   ],
+   "bukum": 0.0,
+   "renk": "sari",
+   "kalinlik": 5
+  },
+  {
+   "tip": "yazi",
+   "t": 9.92,
+   "metin": "lot başı risk:",
+   "x": 190,
+   "y": 600,
+   "boy": 66,
+   "renk": "lacivert",
+   "hiza": "l"
+  },
+  {
+   "tip": "yazi",
+   "t": 10.87,
+   "metin": "5 TL",
+   "x": 560,
+   "y": 600,
+   "boy": 72,
+   "renk": "kirmizi",
+   "hiza": "l"
+  },
+  {
+   "tip": "kart",
+   "t": 11.4,
+   "x": 140,
+   "y": 680,
+   "w": 800,
+   "h": 200,
+   "renk": "yesil",
+   "baslik": "1.000 ÷ 5 = 200 lot",
+   "alt": "200 × 50 = 10.000 TL'lik hisse",
+   "alt_t": 14.22,
+   "baslik_boy": 68,
+   "alt_boy": 40,
+   "baslik_h": 200
+  },
+  {
+   "tip": "temizle",
+   "t": 15.57
+  },
+  {
+   "tip": "kart",
+   "t": 15.7,
+   "x": 70,
+   "y": 250,
+   "w": 430,
+   "h": 420,
+   "renk": "yesil",
+   "baslik": "stop 45",
+   "alt": "lot başı 5 TL",
+   "alt_t": 15.9,
+   "baslik_boy": 56,
+   "alt_boy": 42,
+   "baslik_h": 150
+  },
+  {
+   "tip": "yazi",
+   "t": 16.18,
+   "metin": "200 lot",
+   "x": 285,
+   "y": 480,
+   "boy": 100,
+   "renk": "lacivert"
+  },
+  {
+   "tip": "not",
+   "t": 16.38,
+   "metin": "10.000 TL",
+   "x": 285,
+   "y": 585,
+   "boy": 50
+  },
+  {
+   "tip": "kart",
+   "t": 16.48,
+   "x": 580,
+   "y": 250,
+   "w": 430,
+   "h": 420,
+   "renk": "altin",
+   "baslik": "stop 47,50",
+   "alt": "lot başı 2,50 TL",
+   "alt_t": 19.59,
+   "baslik_boy": 56,
+   "alt_boy": 42,
+   "baslik_h": 150
+  },
+  {
+   "tip": "yazi",
+   "t": 21.29,
+   "metin": "400 lot",
+   "x": 795,
+   "y": 480,
+   "boy": 100,
+   "renk": "lacivert"
+  },
+  {
+   "tip": "not",
+   "t": 21.79,
+   "metin": "20.000 TL",
+   "x": 795,
+   "y": 585,
+   "boy": 50
+  },
+  {
+   "tip": "ok",
+   "t": 25.02,
+   "bas": [
+    505,
+    480
+   ],
+   "uc": [
+    575,
+    480
+   ],
+   "bukum": 0.0,
+   "renk": "yesil"
+  },
+  {
+   "tip": "not",
+   "t": 25.42,
+   "metin": "stop yaklaştı, lot arttı",
+   "x": 540,
+   "y": 730,
+   "boy": 52
+  },
+  {
+   "tip": "yazi",
+   "t": 28.53,
+   "metin": "kayıp hep 1.000 TL",
+   "x": 540,
+   "y": 830,
+   "boy": 88,
+   "renk": "kirmizi",
+   "alti": "sari",
+   "alti_t": 29.13
+  },
+  {
+   "tip": "temizle",
+   "t": 29.2
+  },
+  {
+   "tip": "kart",
+   "t": 30.2,
+   "x": 90,
+   "y": 240,
+   "w": 900,
+   "h": 170,
+   "renk": "kirmizi",
+   "baslik": "400 lot = 20.000 TL",
+   "alt": "hesabın %20'si",
+   "alt_t": 32.85,
+   "baslik_boy": 60,
+   "alt_boy": 50,
+   "baslik_h": 170
+  },
+  {
+   "tip": "kart",
+   "t": 34.3,
+   "x": 90,
+   "y": 450,
+   "w": 900,
+   "h": 150,
+   "renk": "altin",
+   "baslik": "ikinci sınır",
+   "alt": "tek hisse ≤ %10",
+   "alt_t": 37.39,
+   "baslik_boy": 44,
+   "alt_boy": 62,
+   "baslik_h": 150
+  },
+  {
+   "tip": "yazi",
+   "t": 39.29,
+   "metin": "stop: 400 lot",
+   "x": 290,
+   "y": 690,
+   "boy": 70,
+   "renk": "lacivert",
+   "ustu_t": 45.22
+  },
+  {
+   "tip": "yazi",
+   "t": 42.9,
+   "metin": "%10 sınır: 200 lot",
+   "x": 760,
+   "y": 690,
+   "boy": 70,
+   "renk": "lacivert",
+   "daire_t": 46.42,
+   "daire_renk": "yesil"
+  },
+  {
+   "tip": "not",
+   "t": 44.97,
+   "metin": "az olanı al",
+   "x": 540,
+   "y": 790,
+   "boy": 52
+  },
+  {
+   "tip": "temizle",
+   "t": 49.78
+  },
+  {
+   "tip": "kart",
+   "t": 49.9,
+   "x": 90,
+   "y": 240,
+   "w": 900,
+   "h": 110,
+   "renk": "gri",
+   "baslik": "tek bir pürüz: boşlukla açılış",
+   "baslik_boy": 52,
+   "baslik_h": 110
+  },
+  {
+   "tip": "ikon",
+   "t": 50.0,
+   "ad": "uyari",
+   "x": 150,
+   "y": 295,
+   "boyut": 66,
+   "renk": "sari"
+  },
+  {
+   "tip": "cizgi",
+   "t": 50.44,
+   "noktalar": [
+    [
+     120,
+     620
+    ],
+    [
+     960,
+     620
+    ]
+   ],
+   "renk": "kirmizi",
+   "kalinlik": 5,
+   "sure": 0.4
+  },
+  {
+   "tip": "not",
+   "t": 50.64,
+   "metin": "stop",
+   "x": 170,
+   "y": 590,
+   "boy": 44,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "cizgi",
+   "t": 50.85,
+   "noktalar": [
+    [
+     260,
+     440
+    ],
+    [
+     340,
+     490
+    ],
+    [
+     420,
+     470
+    ],
+    [
+     500,
+     540
+    ],
+    [
+     580,
+     580
+    ]
+   ],
+   "renk": "lacivert",
+   "kalinlik": 6,
+   "sure": 0.7
+  },
+  {
+   "tip": "not",
+   "t": 51.25,
+   "metin": "akşam kapanış",
+   "x": 330,
+   "y": 560,
+   "boy": 44
+  },
+  {
+   "tip": "ok",
+   "t": 52.8,
+   "bas": [
+    600,
+    595
+   ],
+   "uc": [
+    690,
+    740
+   ],
+   "bukum": 0.2,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "cizgi",
+   "t": 53.15,
+   "noktalar": [
+    [
+     700,
+     755
+    ],
+    [
+     780,
+     770
+    ],
+    [
+     860,
+     760
+    ]
+   ],
+   "renk": "kirmizi",
+   "kalinlik": 6,
+   "sure": 0.4
+  },
+  {
+   "tip": "not",
+   "t": 53.25,
+   "metin": "sabah stopun altında açılış",
+   "x": 420,
+   "y": 790,
+   "boy": 46,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "yazi",
+   "t": 53.95,
+   "metin": "kayıp > 1.000 TL",
+   "x": 420,
+   "y": 880,
+   "boy": 78,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "not",
+   "t": 55.36,
+   "metin": "%1 bir tavan, garanti değil",
+   "x": 540,
+   "y": 965,
+   "boy": 50
+  }
+ ]
+}

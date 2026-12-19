@@ -1,0 +1,81 @@
+{
+ "mod": "video",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 0.4,
+   "x": 140,
+   "y": 240,
+   "w": 800,
+   "h": 120,
+   "renk": "gri",
+   "cam": true,
+   "baslik": "kaç lot alacaksın?",
+   "baslik_boy": 58,
+   "baslik_h": 120
+  },
+  {
+   "tip": "kart",
+   "t": 1.45,
+   "x": 140,
+   "y": 390,
+   "w": 800,
+   "h": 210,
+   "renk": "gri",
+   "cam": true
+  },
+  {
+   "tip": "yazi",
+   "t": 1.6,
+   "metin": "hisseyi ne kadar sevdiğin",
+   "x": 540,
+   "y": 450,
+   "boy": 62,
+   "renk": "lacivert",
+   "ustu_t": 2.2
+  },
+  {
+   "tip": "yazi",
+   "t": 2.61,
+   "metin": "stopun nerede olduğu",
+   "x": 540,
+   "y": 535,
+   "boy": 70,
+   "renk": "yesil",
+   "alti": "yesil"
+  },
+  {
+   "tip": "temizle",
+   "t": 4.22
+  },
+  {
+   "tip": "kart",
+   "t": 4.9,
+   "x": 140,
+   "y": 250,
+   "w": 800,
+   "h": 260,
+   "renk": "gri",
+   "cam": true
+  },
+  {
+   "tip": "yazi",
+   "t": 5.2,
+   "metin": "önce para, sonra stop",
+   "x": 540,
+   "y": 330,
+   "boy": 66,
+   "renk": "lacivert",
+   "ustu_t": 7.4
+  },
+  {
+   "tip": "yazi",
+   "t": 7.7,
+   "metin": "önce stop, sonra lot",
+   "x": 540,
+   "y": 440,
+   "boy": 72,
+   "renk": "yesil"
+  }
+ ]
+}

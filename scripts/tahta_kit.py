@@ -35,12 +35,17 @@ KAGIT = (242, 238, 231)
 
 # ── Tema (19.12.2026, Semih "renkler ve yazı tipi bana göre değil"): STUDIO2_TEMA=petrol | koyu ──
 import os as _os
-TEMA = _os.environ.get("STUDIO2_TEMA", "koyu")   # 19.12.2026 Semih: koyu tahta (C) seçildi
+TEMA = _os.environ.get("STUDIO2_TEMA", "kara")   # 19.12.2026 Semih: önce koyu (C), sonra referans görselle kara tahta + kart
 _TEMALAR = {
     "petrol": {"kagit": (243, 244, 242), "sans": True,
                "kalem": {"kirmizi": (200, 70, 61), "lacivert": (20, 38, 43), "yesil": (31, 138, 91), "turuncu": (15, 124, 140),
                          "murekkep": (74, 90, 94), "pembe": (15, 124, 140), "mavi": (15, 124, 140)},
                "fosfor": {"sari": (191, 230, 234), "yesil": (196, 236, 214), "pembe": (191, 230, 234), "turuncu": (191, 230, 234)}},
+    "kara": {"kagit": (31, 36, 37), "sans": "rc", "tebesir": True,
+             "kalem": {"kirmizi": (236, 104, 88), "lacivert": (240, 240, 235), "yesil": (122, 204, 142), "turuncu": (228, 192, 96),
+                       "murekkep": (186, 192, 192), "pembe": (236, 104, 88), "mavi": (126, 172, 214), "sari": (232, 196, 92),
+                       "gri": (150, 158, 160)},
+             "fosfor": {"sari": (232, 196, 92), "yesil": (122, 204, 142), "pembe": (236, 104, 88), "turuncu": (228, 192, 96)}},
     "koyu": {"kagit": (19, 38, 42), "sans": True,
              "kalem": {"kirmizi": (255, 122, 107), "lacivert": (242, 238, 231), "yesil": (110, 220, 154), "turuncu": (53, 194, 210),
                        "murekkep": (169, 188, 192), "pembe": (53, 194, 210), "mavi": (53, 194, 210)},
@@ -52,6 +57,7 @@ if TEMA in _TEMALAR:
     KALEM.update(_t["kalem"])
     FOSFOR.update(_t["fosfor"])
 SANS = _TEMALAR.get(TEMA, {}).get("sans", False)
+TEBESIR = _TEMALAR.get(TEMA, {}).get("tebesir", False)
 
 
 def renk(r, d="lacivert"):
@@ -99,12 +105,27 @@ def kagit(seed=1):
     low = cv2.resize(cv2.GaussianBlur(g.normal(0, 1, (H // 16, W // 16)).astype(np.float32), (0, 0), 2), (W, H))
     mid = cv2.resize(cv2.GaussianBlur(g.normal(0, 1, (H // 4, W // 4)).astype(np.float32), (0, 0), 1), (W, H))
     grain = g.normal(0, 1.6, (H, W)).astype(np.float32)
+    if TEBESIR:   # kara tahta: tebeşir tozu lekeleri + hafif vinyet
+        smud = cv2.resize(cv2.GaussianBlur(g.normal(0, 1, (H // 40, W // 40)).astype(np.float32), (0, 0), 1.5), (W, H))
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        vin = 1 - 0.18 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.75)) ** 2)
+        d = np.clip(low * 3.0 + np.maximum(smud, 0) * 7 + mid * 1.0 + grain * 0.9, -8, 16)
+        return np.clip((base + d[..., None]) * vin[..., None], 0, 255).astype(np.uint8)
     d = np.clip(low * 4.5 + mid * 1.2 + grain, -11, 9)
     return np.clip(base + d[..., None], 0, 255).astype(np.uint8)
 
 
 # ───────────── yazı ─────────────
 def font(kind, size):
+    if SANS == "rc" and kind in ("el", "kalem", "kart", "kart_alt"):
+        f = ImageFont.truetype(str(FONTS / "RobotoCondensed-VF.ttf"), max(12, int(size * {"el": 0.9, "kalem": 0.86, "kart": 1.0, "kart_alt": 1.0}[kind])))
+        try:
+            f.set_variation_by_axes([{"el": 500, "kalem": 700, "kart": 700, "kart_alt": 400}[kind]])
+        except Exception:
+            pass
+        return f
+    if kind in ("kart", "kart_alt"):
+        return ImageFont.truetype(str(FONTS / ("Montserrat-Bold.ttf" if kind == "kart" else "Montserrat-Medium.ttf")), size)
     if SANS and kind in ("el", "kalem"):   # tema: el yazısı yerine Montserrat (Caveat'ten geniş → küçült)
         if kind == "el":
             return ImageFont.truetype(str(FONTS / "Montserrat-SemiBold.ttf"), max(12, int(size * 0.86)))

@@ -47,7 +47,7 @@ from PIL import Image, ImageDraw
 _B = Path(__file__).resolve().parent
 sys.path.insert(0, str(_B))
 from tahta_kit import (W, H, KALEM, FOSFOR, kagit, renk, c4, clamp, ramp, out3, inout, back, yazi_sprite, pil2surf,
-                       titrek, egri, elips, kume, kismi_yol, ok_basi, cikartma_sprite, resim_sprite, foto_sprite, font, SesIzi)
+                       titrek, egri, elips, kume, kismi_yol, ok_basi, cikartma_sprite, resim_sprite, foto_sprite, font, SesIzi, TEBESIR)
 
 FPS = 30
 
@@ -112,6 +112,11 @@ class Yazi(Oge):
         if s.get("daire_t") is not None:
             self.ek.append(Daire({"t": s["daire_t"], "x": bb[0] + bb[2] / 2, "y": bb[1] + bb[3] / 2, "rx": bb[2] / 2 + 26,
                                   "ry": bb[3] / 2 + 22, "renk": s.get("daire_renk", "kirmizi")}, -1))
+        if TEBESIR and s.get("fosfor"):   # kara tahtada fosfor yerine tebeşirle alt çizgi (referans görsel, 19.12)
+            yy = bb[1] + bb[3] + 8
+            self.ek.append(Cizgi({"t": s.get("fosfor_t", self.t0 + self.sure), "noktalar": [[bb[0] - 6, yy + 2], [bb[0] + bb[2] * 0.5, yy - 3], [bb[0] + bb[2] + 8, yy + 1]],
+                                  "renk": "sari" if s["fosfor"] in ("sari", True) else s["fosfor"], "kalinlik": max(4, self.boy / 16), "sure": 0.3}, -1))
+            s = dict(s); s.pop("fosfor")
         self.fos = FOSFOR.get(s["fosfor"], FOSFOR["sari"]) if s.get("fosfor") else None
         self.fos_t = float(s.get("fosfor_t", self.t0))
 
@@ -460,8 +465,98 @@ class Pasta(Oge):
         iz.tek(self.t0, "daire", 0.8, maxd=0.4); iz.yaz(self.t0 + 0.35, self.sure * 0.8, 0.45, "cizik")
 
 
+
+class Kart(Oge):
+    """yuvarlak köşeli bilgi kartı (19.12.2026, Semih'in referans görselleri): kara tahtada renkli başlık bantlı kart,
+    video modunda buzlu cam kart (arkası bulanıklaşır). x, y, w, h · renk yesil|mavi|altin|kirmizi|gri · baslik, alt, alt_t ·
+    baslik_boy(50) alt_boy(38) · baslik_h · cam (video modunda varsayılan açık) · hiza(m|l)"""
+    sure_vars = 0.35
+    RENK = {"yesil": (122, 204, 142), "mavi": (126, 172, 214), "altin": (228, 192, 96), "kirmizi": (236, 104, 88), "gri": (205, 210, 210)}
+
+    def hazirla(self):
+        s = self.s
+        self.x, self.y, self.w, self.h = (float(s[k]) for k in ("x", "y", "w", "h"))
+        self.tint = self.RENK.get(s.get("renk", "gri"), self.RENK["gri"])
+        self.gri = s.get("renk", "gri") == "gri"
+        self.cam = bool(s.get("cam", False))
+        self.alt_t = float(s.get("alt_t", self.t0))
+        self.ts = self.as_ = None
+        bb, ab = int(s.get("baslik_boy", 50)), int(s.get("alt_boy", 38))
+        if s.get("baslik"):
+            im = yazi_sprite(str(s["baslik"]), "kart", bb, (242, 242, 238), None, "m"); self.ts = (pil2surf(im), im.size)
+        if s.get("alt"):
+            im = yazi_sprite(str(s["alt"]), "kart_alt", ab, tuple(int(c * 0.55 + 230 * 0.45) for c in self.tint), None, "m"); self.as_ = (pil2surf(im), im.size)
+        self.hb = float(s.get("baslik_h", (bb * 1.25 + (ab * 1.2 if self.as_ else 0) + 26) if self.ts else 0))
+        self.mask = None
+
+    def yol(self, ctx, x, y, w, h, r=22):
+        ctx.new_sub_path(); ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0); ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+        ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi); ctx.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); ctx.close_path()
+
+    def ciz(self, ctx, t):
+        q = out3(self.p(t))
+        if q <= 0:
+            return
+        a, k = min(1.0, q * 1.4), 0.95 + 0.05 * q
+        x, y, w, h = self.x, self.y, self.w, self.h
+        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-(x + w / 2), -(y + h / 2))
+        self.yol(ctx, x + 3, y + 6, w, h); ctx.set_source_rgba(0, 0, 0, 0.28 * a); ctx.fill()          # gölge
+        self.yol(ctx, x, y, w, h)
+        if self.cam:
+            ctx.set_source_rgba(16 / 255, 24 / 255, 27 / 255, 0.55 * a); ctx.fill_preserve()
+        else:
+            ctx.set_source_rgba(1, 1, 1, 0.035 * a); ctx.fill_preserve()
+        ctx.set_source_rgba(*c4(self.tint, (0.05 if self.gri else 0.09) * a)); ctx.fill()
+        if self.hb > 0:
+            ctx.save(); self.yol(ctx, x, y, w, h); ctx.clip()
+            ctx.rectangle(x, y, w, self.hb); ctx.set_source_rgba(*c4(self.tint, (0.10 if self.gri else 0.26) * a)); ctx.fill()
+            if self.hb < h - 4:
+                ctx.move_to(x, y + self.hb); ctx.line_to(x + w, y + self.hb); ctx.set_line_width(2)
+                ctx.set_source_rgba(*c4(self.tint, (0.35 if self.gri else 0.8) * a)); ctx.stroke()
+            ctx.restore()
+        self.yol(ctx, x, y, w, h); ctx.set_line_width(2.5)
+        ctx.set_source_rgba(*c4(self.tint, (0.38 if self.gri else 0.9) * a)); ctx.stroke()
+        if self.cam:
+            ctx.move_to(x + 24, y + 1.5); ctx.line_to(x + w - 24, y + 1.5); ctx.set_line_width(1.5)
+            ctx.set_source_rgba(1, 1, 1, 0.22 * a); ctx.stroke()
+        if self.ts:
+            sf, (tw, th) = self.ts
+            cy = y + (self.hb * (0.36 if self.as_ else 0.5) if self.hb > 0 else h / 2)
+            ctx.set_source_surface(sf, x + w / 2 - tw / 2, cy - th / 2); ctx.paint_with_alpha(a)
+        if self.as_ and t >= self.alt_t:
+            sf, (tw, th) = self.as_
+            b = min(1.0, (t - self.alt_t) / 0.25) * a
+            ctx.set_source_surface(sf, x + w / 2 - tw / 2, y + self.hb * 0.74 - th / 2); ctx.paint_with_alpha(b)
+        ctx.restore()
+
+    def buzla(self, can, t, a=1.0):
+        """video modunda kartın arkasını bulanıklaştır (buzlu cam)"""
+        q = out3(self.p(t)) * a
+        if not self.cam or q <= 0:
+            return can
+        x0, y0 = max(0, int(self.x)), max(0, int(self.y)); x1, y1 = min(W, int(self.x + self.w)), min(H, int(self.y + self.h))
+        if x1 <= x0 or y1 <= y0:
+            return can
+        if self.mask is None:
+            m = np.zeros((y1 - y0, x1 - x0), np.uint8); r = 22
+            cv2.rectangle(m, (r, 0), (m.shape[1] - r, m.shape[0]), 255, -1); cv2.rectangle(m, (0, r), (m.shape[1], m.shape[0] - r), 255, -1)
+            for cx, cy in ((r, r), (m.shape[1] - r, r), (r, m.shape[0] - r), (m.shape[1] - r, m.shape[0] - r)):
+                cv2.circle(m, (cx, cy), r, 255, -1, cv2.LINE_AA)
+            self.mask = cv2.GaussianBlur(m, (0, 0), 1.2).astype(np.float32) / 255
+        reg = can[y0:y1, x0:x1]
+        sm = cv2.resize(reg, ((x1 - x0) // 4, (y1 - y0) // 4), interpolation=cv2.INTER_AREA)
+        sm = cv2.GaussianBlur(sm, (0, 0), 5)
+        bl = cv2.resize(sm, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
+        m = (self.mask * q)[..., None]
+        can = can.copy()
+        can[y0:y1, x0:x1] = (reg.astype(np.float32) * (1 - m) + bl.astype(np.float32) * m).astype(np.uint8)
+        return can
+
+    def ses(self, iz):
+        iz.tek(self.t0, "kay", 0.45)
+
 TIPLER = {"yazi": Yazi, "not": Not, "ok": Ok, "cizgi": Cizgi, "kutu": Kutu, "daire": Daire, "kume": Kume,
-          "cikartma": Cikartma, "ikon": Ikon, "ekran": Ekran, "grafik": Grafik, "cubuk": Cubuk, "pasta": Pasta}
+          "cikartma": Cikartma, "ikon": Ikon, "ekran": Ekran, "grafik": Grafik, "cubuk": Cubuk, "pasta": Pasta, "kart": Kart}
 
 
 # ───────────────────────────── tahta ─────────────────────────────
@@ -638,6 +733,13 @@ def kare_uret(tahta, kisi, fr, al, t):
     pap = kagit()
     if tahta.mod == "video":
         can = fr.copy()
+        for o in tahta.ogeler:
+            if isinstance(o, Kart) and o.cam and t >= o.t0:
+                c = tahta.bitis(o); a = 1.0
+                if c is not None and t >= c:
+                    a = max(0.0, 1 - (t - c) / 0.28)
+                if a > 0:
+                    can = o.buzla(can, t, a)
         return bindir(can, tahta.katman(t))
     s, ox, oy, pa, ka = kisi.s, kisi.ox, kisi.oy, 1.0, 1.0
     if tahta.giris == "kucul" and t < tahta.GD:

@@ -1,0 +1,47 @@
+{
+ "mod": "video",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 5.3,
+   "x": 120,
+   "y": 250,
+   "w": 840,
+   "h": 320,
+   "renk": "altin",
+   "cam": true,
+   "baslik": "stop olursan hesabının yüzde kaçı gider?",
+   "baslik_boy": 44,
+   "baslik_h": 100
+  },
+  {
+   "tip": "yazi",
+   "t": 10.61,
+   "metin": "%1-2",
+   "x": 540,
+   "y": 450,
+   "boy": 150,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "temizle",
+   "t": 12.51
+  },
+  {
+   "tip": "kart",
+   "t": 13.7,
+   "x": 160,
+   "y": 260,
+   "w": 760,
+   "h": 230,
+   "renk": "mavi",
+   "cam": true,
+   "baslik": "kaç lot alacaksın?",
+   "alt": "sıradaki videoda, adım adım",
+   "alt_t": 14.76,
+   "baslik_boy": 62,
+   "alt_boy": 44,
+   "baslik_h": 230
+  }
+ ]
+}

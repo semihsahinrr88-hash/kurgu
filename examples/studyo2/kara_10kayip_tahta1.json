@@ -1,0 +1,390 @@
+{
+ "mod": "tahta",
+ "giris": "kucul",
+ "cikis": "buyu",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 1.8,
+   "x": 90,
+   "y": 240,
+   "w": 900,
+   "h": 120,
+   "renk": "gri",
+   "baslik": "277 işlemlik test",
+   "baslik_boy": 60,
+   "baslik_h": 120
+  },
+  {
+   "tip": "yazi",
+   "t": 3.86,
+   "metin": "toplamda kâr",
+   "x": 500,
+   "y": 420,
+   "boy": 84,
+   "renk": "yesil"
+  },
+  {
+   "tip": "ikon",
+   "t": 4.61,
+   "ad": "tik",
+   "x": 760,
+   "y": 420,
+   "boyut": 90,
+   "renk": "yesil"
+  },
+  {
+   "tip": "kart",
+   "t": 6.0,
+   "x": 90,
+   "y": 500,
+   "w": 900,
+   "h": 230,
+   "renk": "kirmizi",
+   "baslik": "peş peşe 10 kayıp",
+   "baslik_boy": 54,
+   "baslik_h": 95
+  },
+  {
+   "tip": "ikon",
+   "t": 6.21,
+   "ad": "carpi",
+   "x": 155,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.33,
+   "ad": "carpi",
+   "x": 241,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.45,
+   "ad": "carpi",
+   "x": 327,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.57,
+   "ad": "carpi",
+   "x": 413,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.69,
+   "ad": "carpi",
+   "x": 499,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.81,
+   "ad": "carpi",
+   "x": 585,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 6.93,
+   "ad": "carpi",
+   "x": 671,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 7.05,
+   "ad": "carpi",
+   "x": 757,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 7.17,
+   "ad": "carpi",
+   "x": 843,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "ikon",
+   "t": 7.29,
+   "ad": "carpi",
+   "x": 929,
+   "y": 660,
+   "boyut": 70,
+   "renk": "kirmizi",
+   "sure": 0.25
+  },
+  {
+   "tip": "yazi",
+   "t": 10.56,
+   "metin": "tek bir rakam",
+   "x": 580,
+   "y": 830,
+   "boy": 92,
+   "renk": "lacivert",
+   "alti": "sari"
+  },
+  {
+   "tip": "cikartma",
+   "t": 10.91,
+   "ad": "soru",
+   "x": 250,
+   "y": 830,
+   "boyut": 110
+  },
+  {
+   "tip": "temizle",
+   "t": 11.71
+  },
+  {
+   "tip": "kart",
+   "t": 13.02,
+   "x": 60,
+   "y": 250,
+   "w": 300,
+   "h": 560,
+   "renk": "yesil",
+   "baslik": "1. kişi",
+   "alt": "%1 risk",
+   "alt_t": 17.04,
+   "baslik_boy": 44,
+   "alt_boy": 50,
+   "baslik_h": 135
+  },
+  {
+   "tip": "kart",
+   "t": 13.22,
+   "x": 390,
+   "y": 250,
+   "w": 300,
+   "h": 560,
+   "renk": "mavi",
+   "baslik": "2. kişi",
+   "alt": "%5 risk",
+   "alt_t": 23.36,
+   "baslik_boy": 44,
+   "alt_boy": 50,
+   "baslik_h": 135
+  },
+  {
+   "tip": "kart",
+   "t": 13.42,
+   "x": 720,
+   "y": 250,
+   "w": 300,
+   "h": 560,
+   "renk": "kirmizi",
+   "baslik": "3. kişi",
+   "alt": "%10 risk",
+   "alt_t": 30.17,
+   "baslik_boy": 44,
+   "alt_boy": 50,
+   "baslik_h": 135
+  },
+  {
+   "tip": "kutu",
+   "t": 37.65,
+   "x": 50,
+   "y": 240,
+   "w": 980,
+   "h": 155,
+   "renk": "sari",
+   "kalinlik": 4
+  },
+  {
+   "tip": "not",
+   "t": 20.49,
+   "metin": "10 kayıptan sonra",
+   "x": 210,
+   "y": 440,
+   "boy": 40
+  },
+  {
+   "tip": "yazi",
+   "t": 20.74,
+   "metin": "-%9,6",
+   "x": 210,
+   "y": 510,
+   "boy": 90,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "not",
+   "t": 27.01,
+   "metin": "10 kayıptan sonra",
+   "x": 540,
+   "y": 440,
+   "boy": 40
+  },
+  {
+   "tip": "yazi",
+   "t": 27.26,
+   "metin": "-%40",
+   "x": 540,
+   "y": 510,
+   "boy": 90,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "not",
+   "t": 33.33,
+   "metin": "10 kayıptan sonra",
+   "x": 870,
+   "y": 440,
+   "boy": 40
+  },
+  {
+   "tip": "yazi",
+   "t": 33.58,
+   "metin": "-%65",
+   "x": 870,
+   "y": 510,
+   "boy": 90,
+   "renk": "kirmizi"
+  },
+  {
+   "tip": "yazi",
+   "t": 39.2,
+   "metin": "tek fark: risk oranı",
+   "x": 540,
+   "y": 880,
+   "boy": 66,
+   "renk": "sari"
+  },
+  {
+   "tip": "cizgi",
+   "t": 40.97,
+   "noktalar": [
+    [
+     90,
+     600
+    ],
+    [
+     330,
+     600
+    ]
+   ],
+   "renk": "gri",
+   "kalinlik": 2,
+   "sure": 0.3
+  },
+  {
+   "tip": "not",
+   "t": 41.1,
+   "metin": "geri dönüş",
+   "x": 210,
+   "y": 645,
+   "boy": 40
+  },
+  {
+   "tip": "cizgi",
+   "t": 40.97,
+   "noktalar": [
+    [
+     420,
+     600
+    ],
+    [
+     660,
+     600
+    ]
+   ],
+   "renk": "gri",
+   "kalinlik": 2,
+   "sure": 0.3
+  },
+  {
+   "tip": "not",
+   "t": 41.1,
+   "metin": "geri dönüş",
+   "x": 540,
+   "y": 645,
+   "boy": 40
+  },
+  {
+   "tip": "cizgi",
+   "t": 40.97,
+   "noktalar": [
+    [
+     750,
+     600
+    ],
+    [
+     990,
+     600
+    ]
+   ],
+   "renk": "gri",
+   "kalinlik": 2,
+   "sure": 0.3
+  },
+  {
+   "tip": "not",
+   "t": 41.1,
+   "metin": "geri dönüş",
+   "x": 870,
+   "y": 645,
+   "boy": 40
+  },
+  {
+   "tip": "yazi",
+   "t": 45.02,
+   "metin": "+%67",
+   "x": 540,
+   "y": 720,
+   "boy": 88,
+   "renk": "yesil"
+  },
+  {
+   "tip": "yazi",
+   "t": 48.9,
+   "metin": "+%187",
+   "x": 870,
+   "y": 720,
+   "boy": 88,
+   "renk": "yesil"
+  },
+  {
+   "tip": "yazi",
+   "t": 51.66,
+   "metin": "+%10,6",
+   "x": 210,
+   "y": 720,
+   "boy": 88,
+   "renk": "yesil",
+   "daire_t": 54.16,
+   "daire_renk": "yesil"
+  }
+ ]
+}

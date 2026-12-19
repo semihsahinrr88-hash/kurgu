@@ -1,0 +1,27 @@
+{
+ "mod": "video",
+ "ogeler": [
+  {
+   "tip": "kart",
+   "t": 2.1,
+   "x": 120,
+   "y": 270,
+   "w": 840,
+   "h": 150,
+   "renk": "mavi",
+   "cam": true,
+   "baslik": "kaydet, arkadaşına gönder",
+   "baslik_boy": 56,
+   "baslik_h": 150
+  },
+  {
+   "tip": "cikartma",
+   "t": 3.9,
+   "ad": "zarf",
+   "x": 900,
+   "y": 265,
+   "boyut": 140,
+   "aci": -8
+  }
+ ]
+}

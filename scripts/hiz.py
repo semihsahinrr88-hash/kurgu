@@ -10,7 +10,9 @@ Kullanım (~/studio içinden):
 SONRA export.py teslim final_x110.mp4 ile.
 
 Nasıl:
-- Ses `rubberband` ile hızlanır (pitchq=quality): perde/ton korunur, ses incelmez.
+- Ses `atempo` (WSOLA, tarayıcıdaki 1,1x oynatma gibi) ile hızlanır: perde/ton korunur. rubberband
+  BIRAKILDI (19.12.2026): faz vokoderi sesi 1,5 LU kısıp tepeleri 1,3 dB büyütüyordu (metalik/oda
+  sesi), atempo seviyeyi ve tepeyi birebir korur (ölçüm: -14,05 -> -14,04 LUFS, TP -1,40 -> -1,40).
 - Görüntü `setpts` + `fps=30` ile aynı oranda hızlanır -> altyazı, kartlar, dudak senkronu birlikte kayar.
 - Sondaki donmuş CTA (offs.json 'end' sonrası) HIZLANMAZ: okuma süresi aynı kalır.
 - Sonra stüdyo ses zinciri: iki geçişli loudnorm (-14 LUFS) + limiter.
@@ -91,7 +93,7 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         fc = (f"[0:v]trim=0:{T:.4f},setpts=(PTS-STARTPTS)/{k},fps=30[v1];"
-              f"[0:a]atrim=0:{T:.4f},asetpts=PTS-STARTPTS,rubberband=tempo={k}:pitchq=quality[a1];")
+              f"[0:a]atrim=0:{T:.4f},asetpts=PTS-STARTPTS,atempo={k}[a1];")
         if kuyruk:
             fc += (f"[0:v]trim=start={T:.4f},setpts=PTS-STARTPTS,fps=30[v2];"
                    f"[0:a]atrim=start={T:.4f},asetpts=PTS-STARTPTS[a2];"

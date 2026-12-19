@@ -59,12 +59,20 @@ def bitir(a):
         kon = aktif_rms(st2)
         for c in cues:
             if "goreli_db" in c and "db" not in c:
-                c["db"] = round(kon + float(c.pop("goreli_db")) - aktif_rms(c["file"]), 1)
+                c["db"] = round(kon + min(float(c.pop("goreli_db")), KALEM_DB) - aktif_rms(c["file"]), 1)
                 print(f"  {Path(c['file']).name}: {c['db']:+.1f} dB (konuşma {kon:.1f} dBFS)")
     st3 = a.o.with_name("s2_stage3.mp4")
     if cues:
-        import sfx
-        sfx.mix(st2, _tmpjson(cues, E), st3)
+        # 19.12.2026 (Semih: "kalem sesi sesimi bastırmış"): kalem izi konuşmanın 18 dB altına çekilir, tizleri kısılır
+        # ve konuşma varken sidechain ile ayrıca bastırılır (duraklamalarda duyulur, cümle üstünde kaybolur).
+        _tmpjson(cues, E)
+        iz = a.o.with_name("s2_kalem_izi.wav")
+        _iz_yaz(cues, st2, iz)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(st2), "-i", str(iz), "-filter_complex",
+                        "[0:a]aresample=48000,asplit=2[k][sc];[1:a]aresample=48000,highshelf=f=4500:g=-7,lowpass=f=9000[s];"
+                        "[s][sc]sidechaincompress=threshold=0.015:ratio=8:attack=8:release=260:makeup=1[d];"
+                        "[k][d]amix=inputs=2:normalize=0:duration=first[a]",
+                        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", str(st3)], check=True)
     else:
         st3 = st2
     try:
@@ -77,6 +85,24 @@ def bitir(a):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(st3), "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "256k", str(a.o)], check=True)
     print(f"{a.o} | {len(cues)} ses cue'su")
+
+
+KALEM_DB = -18.0   # 19.12.2026: -10 konuşmayı bastırıyordu (Kaç Lot videosu)
+
+
+def _iz_yaz(cues, ref, out):
+    import numpy as np, wave
+    SR = 48000
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(ref)],
+                               capture_output=True, text=True).stdout.strip())
+    N = int(dur * SR) + SR; mix = np.zeros(N, np.float32)
+    for c in cues:
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(c["file"]), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                                         capture_output=True).stdout, np.float32) * (10 ** (float(c.get("db", 0)) / 20))
+        i = int(float(c["t"]) * SR); x = x[: max(0, N - i)]; mix[i:i + len(x)] += x
+    pcm = (np.clip(mix, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
 
 def aktif_rms(p):

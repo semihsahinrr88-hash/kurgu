@@ -309,7 +309,7 @@ Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; u
 
 ### 9d. Ses
 - `tahta.py` her segment için `<çıktı>.sfx.wav` yazar: yazı açıldıkça gerçek keçeli kalem darbeleri (süreye göre dizilir), ok/çizgi tek uzun darbe + uç, kutu 4 darbe, daire çizme sesi, çıkartma `pop`, ekran/grafik kâğıt kayması, `temizle` sayfa çevirme, girişte kâğıt kayması. Kaynak `sfx/kalem/` (Freesound CC0, `sfx/CREDITS.md`).
-- Seviye otomatik: `s2_birlestir.py bitir` kalem izinin aktif RMS'ini konuşmanın **10 dB altına** ayarlar (`goreli_db: -10`). Semih "kalem sesi az/çok" derse bu değeri değiştir.
+- Seviye otomatik: `s2_birlestir.py bitir` kalem izinin aktif RMS'ini konuşmanın **18 dB altına** ayarlar (`goreli_db: -18`, üst sınır `KALEM_DB`), tizleri kısar (highshelf 4,5 kHz −7 dB, lowpass 9 kHz) ve **konuşma varken sidechain ile ayrıca bastırır** (duraklamada duyulur, cümlenin üstünde kaybolur). Neden: 19.12.2026'da -10 dB ile Kaç Lot videosunda kalem sesi Semih'in sesini bastırdı (ölçüm: kalem pencerelerinin yarısında konuşmaya 6 dB'den fazla yaklaşıyordu). Semih "kalem sesi az/çok" derse `KALEM_DB`yi değiştir.
 - Hook'ta Stüdyo 1 sesleri (`impact-bass-2` en fazla -8 dB vb.) sadece gerçekten gerekiyorsa, `--cues` ile.
 
 ### 9e. Akış (Stüdyo 1 §2 adımları 1-3 + kesim denetimleri AYNEN: transkript, hizalama, auto_cut, `cut_audit.py`, `end_check.py`; base'te zoom/push serbest, split yok)

@@ -814,7 +814,7 @@ def calistir(spec, seg, out, at=None, stills=None, kok=Path(".")):
         wr.stdin.write(kare_uret(tahta, kisi, fr, al, t).tobytes()); n += 1
     wr.stdin.close(); wr.wait()
     if at is not None:
-        out.with_suffix(".sfx.json").write_text(json.dumps([{"t": round(at, 3), "file": str(sesw.resolve()), "goreli_db": -10}], indent=1))
+        out.with_suffix(".sfx.json").write_text(json.dumps([{"t": round(at, 3), "file": str(sesw.resolve()), "goreli_db": -18}], indent=1))
     print(f"{out} | {n} kare, {len(tahta.ogeler)} öğe, ses izi {sesw.name}")
 
 

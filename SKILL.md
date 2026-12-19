@@ -331,6 +331,7 @@ python3 s2_birlestir.py bitir <edit> --stage1 edit/s2_stage1.mp4 --kcap edit/kca
 python3 hiz.py <edit>                      # tamamı hızlanır (Stüdyo 2'de donmuş CTA yok)
 python3 export.py teslim edit/final_x110.mp4 edit/<ad>_ig.mp4
 ```
+**Altyazı — GÜNCEL (19.12.2026, ilk gerçek kurguda bulundu):** ölçek 0,72'de konuşanın çenesi y≈1470-1520'ye iniyor; `--y-max 1420` güvenli alanı yüzünden altyazı göğse değil **sakalın üstüne** biniyordu. Tahta aralığında altyazı **başın üstündeki boşluğa** konur: iki geçiş → (a) video modu: `kcap.py <edit> --stil s2 --words 3 --face s2_stage1.mp4 --y-max 1420 --skip <tahta aralığı>`, (b) tahta: `kcap.py <edit> --stil s2 --words 3 --no-face --y <alın−250> --skip <video aralıkları>` (alın değerini tahta.py çıktısı verir; 10 Kayıp: alın 1141 → y 895, Lot: alın 1191 → y 960), sonra `ffmpeg -i a.mov -i b.mov -filter_complex "[0:v][1:v]overlay=format=auto,format=argb" -c:v qtrle kcap.mov`. Tahtadaki öğeler bu bandın üstünde biter (alt sınır ≈ y−60). `--words 3` iki satıra düşmeyi önler (iki satır saça değer). `kcap_safe.py` ile ölç: ihlal yok olmalı.
 **Altyazı (`kcap.py --stil s2`):** küçük beyaz Montserrat SemiBold 46, kutusuz, yumuşak gölge + ince koyu kenar, ≤4 kelime, tek satır. Yüz kuralı aynen (çenenin altında); tahta aralığında `--merkez` ile küçülen konuşanın göğsüne ortalanır (x ≈ konuşanın merkezi, `tahta.py` çıktısındaki ölçek/konumdan: sağa yaslı 0,6 ölçekte ≈ 760).
 
 ### 9f. Stüdyo 2 kontrol listesi (render'dan önce, planla birlikte gönder)

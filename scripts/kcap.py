@@ -83,7 +83,7 @@ def render(words, active, split, y0, xc=None):
     txt, pos, nl = layout(words)
     if xc is not None:   # 18.12.2026 Stüdyo 2: tahta aralığında altyazı küçülen konuşanın göğsüne ortalanır (--merkez)
         lo = min(p[0] for p in pos.values()); hi = max(p[0] + p[2] for p in pos.values())
-        dx = max(60 - lo, min(960 - hi, xc - (lo + hi) / 2))
+        dx = max(66 - lo, min(948 - hi, xc - (lo + hi) / 2))   # gölge payı: sağ 120 px güvenli alan (19.12)
         pos = {i: (p[0] + dx, p[1], p[2]) for i, p in pos.items()}
     d = ImageDraw.Draw(im)
     lh = int(SIZE * 1.3)

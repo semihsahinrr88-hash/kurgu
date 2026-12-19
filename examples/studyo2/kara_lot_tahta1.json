@@ -299,18 +299,21 @@
    "x": 90,
    "y": 240,
    "w": 900,
-   "h": 110,
+   "h": 150,
    "renk": "gri",
    "baslik": "tek bir pürüz: boşlukla açılış",
    "baslik_boy": 52,
-   "baslik_h": 110
+   "baslik_h": 150,
+   "alt": "%1 bir tavan, garanti değil",
+   "alt_t": 55.36,
+   "alt_boy": 42
   },
   {
    "tip": "ikon",
    "t": 50.0,
    "ad": "uyari",
    "x": 150,
-   "y": 295,
+   "y": 315,
    "boyut": 66,
    "renk": "sari"
   },
@@ -429,14 +432,6 @@
    "y": 880,
    "boy": 78,
    "renk": "kirmizi"
-  },
-  {
-   "tip": "not",
-   "t": 55.36,
-   "metin": "%1 bir tavan, garanti değil",
-   "x": 540,
-   "y": 965,
-   "boy": 50
   }
  ]
 }

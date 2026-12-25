@@ -59,7 +59,7 @@ def wrap(draw, text, font, maxw):
     return lines + [cur]
 
 
-def cover(video, out, t, title, youtube=False):
+def cover(video, out, t, title, youtube=False, y=0.5):
     W, H = (1280, 720) if youtube else (1080, 1920)
     tmp = Path(out).with_suffix(".frame.png")
     subprocess.run(["ffmpeg", "-y", "-ss", str(t), "-i", str(video), "-frames:v", "1", "-update", "1", str(tmp)],
@@ -73,7 +73,7 @@ def cover(video, out, t, title, youtube=False):
     if youtube:
         for x in range(W): g.line([(x, 0), (x, H)], fill=int(200 * max(0, 1 - x / (W * 0.62))))
     else:
-        for y in range(H): g.line([(0, y), (W, y)], fill=int(200 * min(1, max(0, (y - H * 0.36) / (H * 0.26)))))
+        for yy in range(H): g.line([(0, yy), (W, yy)], fill=int(200 * min(1, max(0, (yy - H * (y - 0.14)) / (H * 0.26)))))
     perde = {"lacivert": (8, 20, 45), "petrol": (20, 38, 43)}.get(os.environ.get("STUDIO_THEME", "krem"), (34, 30, 27))  # krem tema: sıcak koyu mürekkep
     im = Image.composite(Image.new("RGB", (W, H), perde), im, sh)
     d = ImageDraw.Draw(im)
@@ -82,7 +82,7 @@ def cover(video, out, t, title, youtube=False):
     maxw = W * 0.52 if youtube else W - 140
     lines = wrap(d, title, font, maxw)
     lh = int(size * 1.08)
-    y0 = (H - lh * len(lines)) // 2 if youtube else int(H * 0.5)  # Reels: 3:4 ızgara kırpmasının içinde
+    y0 = (H - lh * len(lines)) // 2 if youtube else int(H * y)  # Reels: 3:4 ızgara kırpmasının içinde
     x0 = 56 if youtube else 70
     for i, ln in enumerate(lines):
         x = x0
@@ -106,6 +106,7 @@ if __name__ == "__main__":
     ap.add_argument("--t", type=float, default=1.0)
     ap.add_argument("--title", default="")
     ap.add_argument("--youtube", action="store_true")
+    ap.add_argument("--y", type=float, default=0.5, help="kapak başlığının üst kenarı (0-1). Yüz kadraja yakınsa 0.68: yazı ağza binmesin")
     ap.add_argument("--mb", type=float, default=28.0, help="teslim: hedef dosya boyutu (MiB)")
     a = ap.parse_args()
     if a.mode == "reels":
@@ -115,4 +116,4 @@ if __name__ == "__main__":
     elif a.mode == "teslim":
         teslim(a.src, a.out, a.mb)
     else:
-        cover(a.src, a.out, a.t, a.title, a.youtube)
+        cover(a.src, a.out, a.t, a.title, a.youtube, a.y)

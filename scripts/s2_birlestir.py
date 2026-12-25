@@ -32,7 +32,11 @@ def goruntu(a):
         cmd += ["-i", str(f)]
         d = sure(f)
         fc.append(f"[{i}:v]setpts=PTS-STARTPTS+{t:.3f}/TB[s{i}]")
-        fc.append(f"{last}[s{i}]overlay=eof_action=pass:enable='between(t,{t:.3f},{t + d - 0.001:.3f})'[v{i}]")
+        # 25.12.2026: 30 fps segmentin son karesi 60 fps base'te 1-2 kare erken bitiyor, araya çıplak base (tam ekran konuşan)
+        # parlıyordu. Son kare tekrarlanır ve pencere bir sonraki segmente kadar uzar (boşluk 0,08 sn'den kısaysa).
+        nx = min((t2 for _, t2 in segs if t2 > t + 0.01), default=1e9)
+        son = nx if -0.08 < nx - (t + d) < 0.08 else t + d + (0.08 if nx > 1e8 else 0)
+        fc.append(f"{last}[s{i}]overlay=eof_action=repeat:enable='between(t,{t - 0.004:.3f},{son - 0.005:.3f})'[v{i}]")
         last = f"[v{i}]"
     cmd += ["-filter_complex", ";".join(fc) if fc else "[0:v]null[v0]", "-map", last if fc else "[v0]", "-map", "0:a",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "copy", str(a.o)]

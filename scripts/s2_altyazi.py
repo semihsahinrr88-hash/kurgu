@@ -20,6 +20,7 @@ def main():
     ap.add_argument("--tahta", action="append", required=True, help="a-b:y")
     ap.add_argument("--words", default="3")
     ap.add_argument("--y-max", default="1420")
+    ap.add_argument("--gizle", action="append", default=[], help="a-b: konuşan küçülürken/büyürken tahta altyazısını gizle (yoksa alnına biner); giriş 0,45 sn, çıkış 0,4 sn")
     ap.add_argument("--video-y", help="video aralığında sabit en üst y (uzun sakalda çene ölçümü yetmez: sakal ucunun altını ver, ör. 1470)")
     ap.add_argument("-o", type=Path, required=True)
     a = ap.parse_args()
@@ -46,8 +47,12 @@ def main():
     if not kat:
         raise SystemExit("altyazılanacak kelime yok")
     son, fc = "[0:v]", []
+    giz = "+".join(f"between(t,{x.split('-')[0]},{x.split('-')[1]})" for x in a.gizle)
     for i in range(1, len(kat)):
-        fc.append(f"{son}[{i}:v]overlay=format=auto[k{i}]"); son = f"[k{i}]"
+        g = f"[{i}:v]"
+        if giz:
+            fc.append(f"{g}format=argb,colorchannelmixer=aa=0:enable='{giz}'[g{i}]"); g = f"[g{i}]"
+        fc.append(f"{son}{g}overlay=format=auto[k{i}]"); son = f"[k{i}]"
     fc.append(f"{son}format=argb[v]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *sum((["-i", str(p)] for p in kat), []), "-filter_complex", ";".join(fc),
                     "-map", "[v]", "-c:v", "qtrle", str(a.o)], check=True)

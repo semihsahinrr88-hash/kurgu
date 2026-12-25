@@ -1,0 +1,7 @@
+{"mod":"tahta","giris":"kesme","cikis":"kesme","ogeler":[
+ {"tip":"yazi","t":0.3,"metin":"destek kırılınca ne oluyor?","x":540,"y":275,"boy":66},
+ {"tip":"seviye","x":90,"y":400,"w":880,"h":390,
+  "fiyat":[[0,46],[0.09,40.2],[0.2,45],[0.31,40.1],[0.43,44.2],[0.55,40.2],[0.64,42.5],[0.72,39.9],[0.84,36.2],[0.9,37.4],[1,43.5]],
+  "asama":[{"t":0.9,"son":6,"sure":2.4},{"t":6.2,"son":8,"sure":0.5,"renk":"kirmizi"},{"t":9.2,"son":10,"sure":0.8,"renk":"yesil"}],
+  "seviye":{"fiyat":40,"t":3.2,"metin":"destek 40"},
+  "stoplar":{"fiyatlar":[39.2,38.6,39.2,38.6],"t":4.4,"patla_t":6.4},"alt":35.5,"ust":46.5}]}

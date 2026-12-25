@@ -1,0 +1,5 @@
+{"mod":"tahta","giris":"kesme","cikis":"kesme","ogeler":[
+ {"tip":"yazi","t":0.3,"metin":"100 işlemde ortalama sonuç","x":540,"y":290,"boy":62},
+ {"tip":"sayac","t":1.0,"deger":18000,"yeni":-20000,"yeni_t":4.6,"x":540,"y":470,"boy":150},
+ {"tip":"kart","t":3.2,"x":190,"y":610,"w":700,"h":130,"renk":"altin","baslik":"+ hacim şartı","baslik_boy":60,"baslik_h":130},
+ {"tip":"not","t":5.6,"metin":"her işlemde 1.000 TL risk · komisyon hariç","x":540,"y":800,"boy":42}]}

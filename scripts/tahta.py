@@ -9,6 +9,7 @@ Her öğe kendi kalem/kâğıt sesini üretir (gerçek kalem kayıtları, CC0 �
   python3 tahta.py spec.json --base edit/base_t.mp4 --at 12.40 --dur 28.0 -o edit/s2/tahta1.mp4
   python3 tahta.py spec.json --in seg.mp4 -o out.mp4
   python3 tahta.py spec.json --base ... --at .. --dur .. --still 3.2,8,15 -o edit/s2/tahta1_kare.jpg   # kare sayfası (storyboard)
+  python3 tahta.py denetle spec.json --dur 28 --alt 835         # çakışma, taşma, güvenli alan, durgun saniyeler (render'dan ÖNCE)
   python3 tahta.py kelimeler <edit_dir> --at 12.4 --dur 28      # o aralıktaki kelimeler + segment-içi zamanları (t yazmak için)
 
 Spec:
@@ -30,6 +31,7 @@ Spec:
   grafik x, y, w(460), h(300), baslik, deger, veri[..] | veri_dosya, isaret(index), aci, sure(1.0)
   cubuk  x, y, w, h, parcalar [{oran, renk, t, tarali}], renk(çerçeve)
   pasta  x, y, r, oran, renk, sure(0.6)
+  seviye   destek/direnç kırılımı: fiyat, asama, seviye, stoplar   ·   sayac  deger → yeni (yeni_t), artı/eksi rengiyle (class docstring'leri)
   temizle  t  (sayfa çevir: önceki öğeler kalkar + kâğıt sesi)
 Kurallar: tamamı büyük harf yok · kişi fotoğrafı yok (cikartma kisi + not isim) · logo yok (hisse kodu yaz) ·
 öğe konuşanın yüzüne binmez (tahta modunda konuşan en üstte) · yeni öğe ~0.8-1.5 sn'de bir, anahtar kelimeyle.
@@ -555,8 +557,147 @@ class Kart(Oge):
     def ses(self, iz):
         iz.tek(self.t0, "kay", 0.45)
 
+
+class Seviye(Oge):
+    """destek/direnç anlatımı (25.12.2026): fiyat çizgisi aşama aşama çizilir, seviye çizgisi + yığılan stop etiketleri, sonra patlama.
+    x, y, w, h · fiyat [[0-1 konum, fiyat]..] · asama [{t, son(index), sure, renk}..] (her aşama çizgiyi o noktaya uzatır)
+    seviye {fiyat, t, metin} · stoplar {fiyatlar[..], t, ara(0.18), patla_t} · alt/ust (fiyat aralığı) · ornek (varsayılan true: "örnek" yazar)"""
+
+    def hazirla(self):
+        s = self.s
+        self.x, self.y, self.w, self.h = (float(s[k]) for k in ("x", "y", "w", "h"))
+        f = np.array(s["fiyat"], np.float32)
+        sv, st = s.get("seviye") or {}, s.get("stoplar") or {}
+        hepsi = list(f[:, 1]) + ([sv["fiyat"]] if sv else []) + list(st.get("fiyatlar", []))
+        self.lo, self.hi = float(s.get("alt", min(hepsi))), float(s.get("ust", max(hepsi)))
+        self.pts = np.stack([self.x + f[:, 0] * self.w, [self.fy(v) for v in f[:, 1]]], 1).astype(np.float32)
+        self.asama = [{"t": float(a["t"]), "son": int(a["son"]), "sure": float(a.get("sure", 0.8)), "renk": renk(a.get("renk"), "lacivert")} for a in s["asama"]]
+        self.t0 = min([self.t0] + [a["t"] for a in self.asama]) if "t" in s else min(a["t"] for a in self.asama)
+        self.sev, self.stp = sv, st
+        boy = int(s.get("boy", 42))
+        self.sev_s = pil2surf_wh(yazi_sprite(sv.get("metin", f"destek {sv['fiyat']}"), "el", boy, renk("yesil"))) if sv else None
+        self.etk = []
+        for k, v in enumerate(st.get("fiyatlar", [])):
+            self.etk.append((float(st["t"]) + k * float(st.get("ara", 0.18)), self.fy(v),
+                             pil2surf_wh(yazi_sprite("stop", "el", int(boy * 0.8), renk("sari"))),
+                             pil2surf_wh(yazi_sprite("satış", "el", int(boy * 0.8), renk("kirmizi")))))
+        self.orn = pil2surf_wh(yazi_sprite("örnek", "el", 32, renk("murekkep"))) if s.get("ornek", True) else None
+
+    def fy(self, v):
+        return self.y + self.h * (1 - (float(v) - self.lo) / max(self.hi - self.lo, 1e-6))
+
+    def kutusu(self):
+        return self.x, self.y, self.w, self.h
+
+    def olaylar(self):
+        r = [a["t"] for a in self.asama] + [e[0] for e in self.etk]
+        r += [float(self.sev["t"])] if self.sev else []
+        return r + ([float(self.stp["patla_t"])] if self.stp.get("patla_t") is not None else [])
+
+    def ciz(self, ctx, t):
+        if self.orn and t >= self.t0:
+            sf, (tw, th) = self.orn
+            ctx.set_source_surface(sf, self.x + self.w - tw, self.y - th); ctx.paint_with_alpha(ramp(t, self.t0, 0.3))
+        if self.sev and t >= float(self.sev["t"]):
+            q = out3(ramp(t, float(self.sev["t"]), 0.45)); yy = self.fy(self.sev["fiyat"])
+            ctx.save(); ctx.set_source_rgba(*c4(renk("yesil"))); ctx.set_line_width(5); ctx.set_dash([18, 12])
+            ctx.move_to(self.x, yy); ctx.line_to(self.x + self.w * q, yy); ctx.stroke(); ctx.restore()
+            sf, (tw, th) = self.sev_s
+            ctx.set_source_surface(sf, self.x, yy + 10);   # çizginin altı: fiyat çizgisi yazıyı kesmesin
+            ctx.paint_with_alpha(ramp(t, float(self.sev["t"]) + 0.2, 0.25))
+        pt = self.stp.get("patla_t")
+        n = max(1, len(self.etk))
+        for k, (ts, yy, dur_s, sat_s) in enumerate(self.etk):
+            if t < ts:
+                continue
+            patla = pt is not None and t >= float(pt) + k * 0.07
+            sf, (tw, th) = sat_s if patla else dur_s
+            u = back(ramp(t, float(pt) + k * 0.07, 0.25)) if patla else back(ramp(t, ts, 0.28))
+            cx = self.x + self.w * (0.18 + 0.44 * (k + 0.5) / n)   # yığın çizgi boyunca yana dizilir, üst üste binmez
+            rr = renk("kirmizi") if patla else renk("sari")
+            ctx.save(); ctx.translate(cx, yy); ctx.scale(max(u, 0.01), max(u, 0.01))
+            ctx.rectangle(-tw / 2 - 8, -th / 2 - 4, tw + 16, th + 8); ctx.set_source_rgba(*c4(rr, 0.20 if patla else 0.12)); ctx.fill_preserve()
+            ctx.set_source_rgba(*c4(rr)); ctx.set_line_width(3); ctx.stroke()
+            ctx.set_source_surface(sf, -tw / 2, -th / 2); ctx.paint(); ctx.restore()
+        bas = 0
+        for a in self.asama:
+            q = inout(ramp(t, a["t"], a["sure"]))
+            if q > 0:
+                ctx.set_source_rgba(*c4(a["renk"])); ctx.set_line_width(8)
+                ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+                r = kismi_yol(ctx, self.pts[bas:a["son"] + 1], q); ctx.stroke()
+                if q < 1 and r is not None:   # çizginin ucunda canlı nokta
+                    seg = self.pts[bas:a["son"] + 1]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(seg, axis=0).T))]
+                    px, py = np.interp(q * d[-1], d, seg[:, 0]), np.interp(q * d[-1], d, seg[:, 1])
+                    ctx.arc(px, py, 11, 0, 2 * math.pi); ctx.fill()
+            bas = a["son"]
+
+    def ses(self, iz):
+        for a in self.asama:
+            iz.cizgi(a["t"], a["sure"], 0.85)
+        if self.sev:
+            iz.cizgi(float(self.sev["t"]), 0.4, 0.7)
+        for e in self.etk:
+            iz.tek(e[0], "pop", 0.35)
+
+
+class Sayac(Oge):
+    """dönen rakam (25.12.2026): deger → yeni (yeni_t anında). Artı yeşil, eksi kırmızı; renk işaretle birlikte değişir.
+    x, y, boy(110) · deger, yeni, yeni_t · sure(0.7) · bas(0) · birim(" TL") · isaret(true: + / − yazar)"""
+    sure_vars = 0.7
+
+    def hazirla(self):
+        s = self.s
+        self.x, self.y, self.boy = float(s["x"]), float(s["y"]), int(s.get("boy", 110))
+        self.v0, self.v1 = float(s.get("bas", 0)), float(s["deger"])
+        self.v2 = float(s["yeni"]) if s.get("yeni") is not None else None
+        self.t2 = float(s["yeni_t"]) if self.v2 is not None else None
+        self.onb = {}
+        en = max((self.sp(v)[1][0] for v in (self.v1, self.v2 if self.v2 is not None else self.v1)))
+        self.w, self.h = en, self.sp(self.v1)[1][1]
+
+    def yazi(self, v):
+        n = int(round(v)); g = f"{abs(n):,}".replace(",", ".")
+        i = ("+" if n > 0 else "−" if n < 0 else "") if self.s.get("isaret", True) else ("−" if n < 0 else "")
+        return f"{i}{g}{self.s.get('birim', ' TL')}"
+
+    def sp(self, v):
+        m = self.yazi(v)
+        if m not in self.onb:
+            rgb = renk("kirmizi") if round(v) < 0 else renk("yesil") if self.s.get("isaret", True) and round(v) > 0 else self.rgb
+            self.onb[m] = pil2surf_wh(yazi_sprite(m, "kalem", self.boy, rgb, self.s.get("kontur")))
+        return self.onb[m]
+
+    def kutusu(self):
+        return self.x - self.w / 2, self.y - self.h / 2, self.w, self.h
+
+    def olaylar(self):
+        return [self.t0] + ([self.t2] if self.t2 is not None else [])
+
+    def ciz(self, ctx, t):
+        if t < self.t0:
+            return
+        u = out3(ramp(t, self.t0, self.sure)); v = self.v0 + (self.v1 - self.v0) * u; k = 1.0
+        if self.t2 is not None and t >= self.t2:
+            q = ramp(t, self.t2, self.sure); v = self.v1 + (self.v2 - self.v1) * inout(q)
+            k = 1 + 0.10 * math.sin(math.pi * clamp(q))
+        yuvar = 10 ** max(0, len(str(int(max(abs(self.v1), abs(self.v2 or 0), 1)))) - 3)
+        bitti = (t >= self.t0 + self.sure) if self.t2 is None or t < self.t2 else (t >= self.t2 + self.sure)
+        sf, (tw, th) = self.sp(v if bitti else round(v / yuvar) * yuvar)
+        ctx.save(); ctx.translate(self.x, self.y); ctx.scale(k, k)
+        ctx.set_source_surface(sf, -tw / 2, -th / 2); ctx.paint_with_alpha(ramp(t, self.t0, 0.12)); ctx.restore()
+
+    def ses(self, iz):
+        for a in self.olaylar():
+            iz.tik(a, 4, 0.5); iz.tek(a + self.sure * 0.9, "pop", 0.35)
+
+
+def pil2surf_wh(im):
+    return pil2surf(im), im.size
+
+
 TIPLER = {"yazi": Yazi, "not": Not, "ok": Ok, "cizgi": Cizgi, "kutu": Kutu, "daire": Daire, "kume": Kume,
-          "cikartma": Cikartma, "ikon": Ikon, "ekran": Ekran, "grafik": Grafik, "cubuk": Cubuk, "pasta": Pasta, "kart": Kart}
+          "cikartma": Cikartma, "ikon": Ikon, "ekran": Ekran, "grafik": Grafik, "cubuk": Cubuk, "pasta": Pasta, "kart": Kart, "seviye": Seviye, "sayac": Sayac}
 
 
 # ───────────────────────────── tahta ─────────────────────────────
@@ -818,6 +959,65 @@ def calistir(spec, seg, out, at=None, stills=None, kok=Path(".")):
     print(f"{out} | {n} kare, {len(tahta.ogeler)} öğe, ses izi {sesw.name}")
 
 
+def denetle(spec, dur, kok, alt=None):
+    """render'dan önce yerleşim + tempo denetimi (25.12.2026). HATA varsa çıkış 1."""
+    T = Tahta(spec, dur, kok); hata, uyari = [], []
+    def ad(o):
+        return f"{o.s['tip']} '{str(o.s.get('metin', o.s.get('baslik', o.s.get('deger', o.s.get('ad', '')))))[:26]}' (t {o.t0:.1f})"
+    def yazi_kutu(o):
+        if isinstance(o, Yazi):
+            return o.x + 6, o.y + 6, o.w - 12, o.h - 12
+        return o.kutusu() if isinstance(o, (Seviye, Sayac)) else None
+    kutular, olay = [], []
+    for o in T.ogeler:
+        c = T.bitis(o); son = min(c if c is not None else dur, dur)
+        olay += o.olaylar() if hasattr(o, "olaylar") else [o.t0]
+        olay += [e.t0 for e in getattr(o, "ek", [])] + ([o.alt_t] if isinstance(o, Kart) else [])
+        if o.t0 >= dur:
+            hata.append(f"{ad(o)}: segment {dur:.1f} sn'de bitiyor, hiç görünmez"); continue
+        b = yazi_kutu(o)
+        if b and son - o.t0 < 1.0:
+            uyari.append(f"{ad(o)}: ekranda sadece {son - o.t0:.1f} sn kalıyor")
+        if isinstance(o, Kart):
+            for sp in (o.ts, o.as_):
+                if sp and sp[1][0] > o.w - 24:
+                    hata.append(f"{ad(o)}: kart yazısı {sp[1][0]} px, kart {o.w:.0f} px — taşıyor")
+            b2 = (o.x, o.y, o.w, o.h)
+        else:
+            b2 = b
+        if b2:
+            x, y, w, h = b2
+            if x < 58 or x + w > 1022:
+                hata.append(f"{ad(o)}: yatayda taşıyor (x {x:.0f}–{x + w:.0f}, sınır 60–1020)")
+            if y < 218:
+                hata.append(f"{ad(o)}: Instagram üst arayüzünün altında (y {y:.0f} < 220)")
+            if alt and T.mod == "tahta" and y + h > alt:
+                hata.append(f"{ad(o)}: altyazı/konuşan bandına iniyor (y {y + h:.0f} > {alt:.0f})")
+        if b:
+            kutular.append((o, b, o.t0, son))
+        for kel in str(o.s.get("metin", "")).split():
+            if len(kel) > 5 and kel.isalpha() and kel.isupper():
+                uyari.append(f"{ad(o)}: '{kel}' tamamı büyük harf")
+    for i, (o, b, s0, e0) in enumerate(kutular):
+        for o2, b2, s1, e1 in kutular[i + 1:]:
+            if min(e0, e1) - max(s0, s1) <= 0.05 or Seviye in (type(o), type(o2)):
+                continue
+            ix = min(b[0] + b[2], b2[0] + b2[2]) - max(b[0], b2[0]); iy = min(b[1] + b[3], b2[1] + b2[3]) - max(b[1], b2[1])
+            if ix > 4 and iy > 4 and ix * iy > 0.04 * min(b[2] * b[3], b2[2] * b2[3]):
+                hata.append(f"{ad(o)} ile {ad(o2)} üst üste biniyor")
+    if T.mod == "tahta":
+        z = sorted([0.0] + [x for x in olay + T.temizle if x < dur] + [dur])
+        for a, b in zip(z, z[1:]):
+            if b - a > 4.0:
+                uyari.append(f"{a:.1f}–{b:.1f} sn arası {b - a:.1f} sn boyunca tahtada yeni bir şey olmuyor")
+    for h in hata:
+        print("HATA ", h)
+    for u in uyari:
+        print("UYARI", u)
+    print(f"denetim: {len(T.ogeler)} öğe, {len(hata)} hata, {len(uyari)} uyarı")
+    return not hata
+
+
 def kelimeler(E: Path, at, dur):
     import kcap
     for w in kcap.words_out(E):
@@ -830,6 +1030,10 @@ def main():
         ap = argparse.ArgumentParser(); ap.add_argument("x"); ap.add_argument("edit_dir", type=Path)
         ap.add_argument("--at", type=float, required=True); ap.add_argument("--dur", type=float, default=999)
         a = ap.parse_args(); kelimeler(a.edit_dir, a.at, a.dur); return
+    if len(sys.argv) > 1 and sys.argv[1] == "denetle":
+        ap = argparse.ArgumentParser(); ap.add_argument("x"); ap.add_argument("spec", type=Path)
+        ap.add_argument("--dur", type=float, required=True); ap.add_argument("--alt", type=float, help="öğelerin inebileceği en alt y (altyazı y − 60)")
+        a = ap.parse_args(); raise SystemExit(0 if denetle(json.loads(a.spec.read_text()), a.dur, a.spec.parent, a.alt) else 1)
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", type=Path)
     ap.add_argument("--in", dest="inp", type=Path)

@@ -294,10 +294,12 @@ Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; u
 ### 9b. Görsel dil
 - **Kâğıt:** krem #F2EEE7, hafif doku (tahta_kit `kagit()`).
 - **GÜNCEL STANDART — KARA TAHTA + KART (19.12.2026, Semih iki referans görsel gönderdi: "şu daha iyi, beni yine köşede yaparsın" + "arkaplansızda böyle"):** `STUDIO2_TEMA=kara` (varsayılan). Zemin tebeşir tozlu kara tahta #1F2425 + hafif vinyet; yazı **Roboto Condensed** (OFL, `fonts/RobotoCondensed-VF.ttf`; başlık 700, not 500); metin beyaz, kırmızı #EC6858, yeşil #7ACC8E, sarı/altın #E4C060, mavi #7EACD6. Fosfor yerine **tebeşirle alt çizgi** (sarı). Bilgi **`kart`** öğesiyle gruplanır: yuvarlak köşeli kart, renkli başlık bandı (`renk` yesil|mavi|altin|kirmizi|gri, `baslik`, `alt`, `alt_t`, `baslik_h`), madde satırları `ok` + `yazi hiza:l`. Üç seçenek/kişi/risk → yan yana 3 renkli kart (referanstaki matris). **Video modunda (giriş/kapanış) `kart` + `cam: true`** = buzlu cam (arkası bulanıklaşır, koyu yarı saydam dolgu, ince parlak kenar), yazılar kartın içinde, kontursuz. Semih köşede (sağ alt, ölçek ~0,72). Başlıklar normal yazım (tamamı büyük harf kuralı geçerli; referansta büyük harf vardı, Semih'e soruldu). Örnek spec'ler: `examples/studyo2/kara_10kayip_*.json`, `kara_lot_*.json`.
-- **TEMA (19.12.2026, Semih: "arkaplansız görüntülerde o renkler, yazı tipi hiç bana göre değil" → üç seçenekten C'yi seçti): STANDART `STUDIO2_TEMA=koyu`** (tahta_kit varsayılanı): koyu petrol zemin #13262A, yazılar Montserrat (başlık ExtraBold, not SemiBold; Caveat el yazısı ve keçeli renkler kullanılmaz), `lacivert` → krem #F2EEE7 metin, `kirmizi` #FF7A6B, `yesil` #6EDC9A, `turuncu`/kutu → açık petrol #35C2D2, fosfor koyu petrol. Video modunda (giriş/kapanış) yazılara `kontur: "koyu"` ver (krem yazı + beyaz kontur okunmaz). Eski görünüm: `STUDIO2_TEMA=defter`; sade açık seçenek: `petrol`. Aşağıdaki renk kodu ve font satırları sadece `defter` teması için.
+- **TEMA (19.12.2026, Semih: "arkaplansız görüntülerde o renkler, yazı tipi hiç bana göre değil" → üç seçenekten C'yi seçti; AYNI GÜN yerini yukarıdaki KARA temaya bıraktı, artık varsayılan değil): `STUDIO2_TEMA=koyu`**: koyu petrol zemin #13262A, yazılar Montserrat (başlık ExtraBold, not SemiBold; Caveat el yazısı ve keçeli renkler kullanılmaz), `lacivert` → krem #F2EEE7 metin, `kirmizi` #FF7A6B, `yesil` #6EDC9A, `turuncu`/kutu → açık petrol #35C2D2, fosfor koyu petrol. Video modunda (giriş/kapanış) yazılara `kontur: "koyu"` ver (krem yazı + beyaz kontur okunmaz). Eski görünüm: `STUDIO2_TEMA=defter`; sade açık seçenek: `petrol`. Aşağıdaki renk kodu ve font satırları sadece `defter` teması için.
 - **Keçeli kalem renk kodu:** `kirmizi` para/rakam · `lacivert` kavram/başlık · `yesil` kazanç/artı · `turuncu` kutu/ikincil · `murekkep` küçük notlar · `pembe` vurgu çıkartması. Fosfor (sarı/pembe/yeşil/gri) önemli satırın altına sonradan çekilir.
 - **Font:** başlık/rakam `Caveat Brush` (keçeli), notlar `Caveat` 600 (el yazısı). İngilizce terim kullanılırsa altına küçük Türkçe karşılığı not olarak.
 - **Öğeler (`tahta.py` docstring'inde alanlar):** `yazi` · `not` · `ok` · `cizgi` · `kutu` · `daire` · `kume` (süslü parantez) · `cikartma` (26 hazır: `python3 tahta_kit.py liste` / `katalog katalog.jpg`) · `ikon` (çıkartmanın kalemle çizilen hali) · `ekran` (iğnelenmiş ekran görüntüsü, `tasi` ile köşeye küçülür) · `grafik` (siyah fiyat kartı, çizgi çizilerek gelir, `isaret` ile kırmızı daire) · `cubuk` (parçalı çubuk, taralı parça) · `pasta` · `temizle`. Yazıya ek: `alti`, `ustu_t` (üstünü çiz), `daire_t`, `fosfor`.
+- **Yeni öğeler (25.12.2026, görünüm dili aynı; Semih ilk kullanımda storyboard'da görüp onaylar):** `seviye` = destek/direnç kırılımı (fiyat çizgisi aşama aşama çizilir, kesikli destek çizgisi, yığılan "stop" etiketleri `patla_t` anında "satış"a döner; "örnek" yazısı otomatik, örnek: `examples/studyo2/seviye_destek.json`). `sayac` = dönen rakam, `deger` → `yeni` (artı yeşil, eksi kırmızı; örnek: `sayac_hacim.json`).
+- **Denetim (25.12.2026):** `python3 tahta.py denetle spec.json --dur D --alt Y` üst üste binen yazı, kart/ekran taşması, güvenli alan, segment bittikten sonra başlayan öğe (HATA) ile <1 sn görünen yazı ve 4 sn'den uzun durgun tahta (UYARI) arar. İlk çalıştırmada Kaç Lot spec'inde "kayıp hep 1.000 TL" satırının `temizle`den 0,7 sn önce geldiğini yakaladı: ana sonuç satırına en az 1,5 sn bırak.
 - **Yerleşim:** tahta alanı y 220 → (konuşanın alnı − 130). `tahta.py` çalışınca bu sınırı yazdırır ("TAHTA ALANI y 220–…"); öğeleri bu bandın içine koy, sağ alt köşe konuşanın. Konuşan her zaman en üstte çizilir → öğe yüzü kapatamaz. Yan güvenli alan: x 60-1000.
 - **Yoğunluk/senkron:** yeni öğe ~0,8-1,5 sn'de bir; `t` = anahtar kelimenin başlangıcı − 0,1 sn (`python3 tahta.py kelimeler <edit> --at T --dur D` segment-içi kelime zamanlarını basar). Anlamlılık kuralı (§1) aynen: konuşmada karşılığı olmayan öğe yok, söyleneni harfi harfine yazmak yerine FİKRİ çiz (ok, eşitlik, kutu, çubuk).
 
@@ -318,6 +320,8 @@ Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; u
 python3 teeth_video.py edit/base.mp4 edit/base_t.mp4
 # 2) plan: hook / tahta / kapanış aralıkları (cümle sınırında), her tahta için spec (examples/studyo2/)
 python3 tahta.py kelimeler <edit> --at 7.2 --dur 29.5
+# 2b) yerleşim denetimi (0 hata olmadan storyboard gönderme; --alt = altyazı y − 60)
+python3 tahta.py denetle edit/s2/tahta1.json --dur 29.5 --alt 835
 # 3) storyboard: her tahta için kare sayfası → Semih'e gönder, onaydan sonra render
 python3 tahta.py edit/s2/tahta1.json --base edit/base_t.mp4 --at 7.2 --dur 29.5 --still 2,8,15,24 -o edit/s2/tahta1_kare.jpg
 # 4) render (30 sn ≈ 3 dk maske + ~1,5 dk çizim; maske önbellekte kalır)
@@ -325,12 +329,12 @@ python3 tahta.py edit/s2/tahta1.json --base edit/base_t.mp4 --at 7.2 --dur 29.5 
 python3 tahta.py edit/s2/hook.json   --base edit/base_t.mp4 --at 0.0 --dur 7.2  -o edit/s2/hook.mp4
 # 5) birleştir → altyazı (yüz takibi tahta yerleşmiş görüntüden) → ses + loudnorm
 python3 s2_birlestir.py goruntu <edit> --base edit/base_t.mp4 --seg edit/s2/hook.mp4@0 --seg edit/s2/tahta1.mp4@7.2 -o edit/s2_stage1.mp4
-python3 kcap.py <edit> --stil s2 --face edit/s2_stage1.mp4 --merkez "7.2-36.7:760" -o edit/kcap.mov
+python3 s2_altyazi.py <edit> --face edit/s2_stage1.mp4 --tahta 7.2-36.7:<alın−250> -o edit/kcap.mov
 python3 s2_birlestir.py bitir <edit> --stage1 edit/s2_stage1.mp4 --kcap edit/kcap.mov -o edit/final.mp4
 # 6) qa_final.py → teslim (Stüdyo 1 §2.7 aynen; hızlandırma yok)
 python3 export.py teslim edit/final.mp4 edit/<ad>_ig.mp4
 ```
-**Altyazı — GÜNCEL (19.12.2026, ilk gerçek kurguda bulundu):** ölçek 0,72'de konuşanın çenesi y≈1470-1520'ye iniyor; `--y-max 1420` güvenli alanı yüzünden altyazı göğse değil **sakalın üstüne** biniyordu. Tahta aralığında altyazı **başın üstündeki boşluğa** konur: iki geçiş → (a) video modu: `kcap.py <edit> --stil s2 --words 3 --face s2_stage1.mp4 --y-max 1420 --skip <tahta aralığı>`, (b) tahta: `kcap.py <edit> --stil s2 --words 3 --no-face --y <alın−250> --skip <video aralıkları>` (alın değerini tahta.py çıktısı verir; 10 Kayıp: alın 1141 → y 895, Lot: alın 1191 → y 960), sonra `ffmpeg -i a.mov -i b.mov -filter_complex "[0:v][1:v]overlay=format=auto,format=argb" -c:v qtrle kcap.mov`. Tahtadaki öğeler bu bandın üstünde biter (alt sınır ≈ y−60). `--words 3` iki satıra düşmeyi önler (iki satır saça değer). `kcap_safe.py` ile ölç: ihlal yok olmalı.
+**Altyazı — GÜNCEL (19.12.2026, ilk gerçek kurguda bulundu):** ölçek 0,72'de konuşanın çenesi y≈1470-1520'ye iniyor; `--y-max 1420` güvenli alanı yüzünden altyazı göğse değil **sakalın üstüne** biniyordu. Tahta aralığında altyazı **başın üstündeki boşluğa** konur: iki geçiş → (a) video modu: `kcap.py <edit> --stil s2 --words 3 --face s2_stage1.mp4 --y-max 1420 --skip <tahta aralığı>`, (b) tahta: `kcap.py <edit> --stil s2 --words 3 --no-face --y <alın−250> --skip <video aralıkları>` (alın değerini tahta.py çıktısı verir; 10 Kayıp: alın 1141 → y 895, Lot: alın 1191 → y 960), sonra `ffmpeg -i a.mov -i b.mov -filter_complex "[0:v][1:v]overlay=format=auto,format=argb" -c:v qtrle kcap.mov`. Tahtadaki öğeler bu bandın üstünde biter (alt sınır ≈ y−60). **25.12.2026: bu iki geçişi ve birleştirmeyi `s2_altyazi.py` tek komutta yapar; elle yapma.** `--words 3` iki satıra düşmeyi önler (iki satır saça değer). `kcap_safe.py` ile ölç: ihlal yok olmalı.
 **Altyazı (`kcap.py --stil s2`):** küçük beyaz Montserrat SemiBold 46, kutusuz, yumuşak gölge + ince koyu kenar, ≤4 kelime, tek satır. Yüz kuralı aynen (çenenin altında); tahta aralığında `--merkez` ile küçülen konuşanın göğsüne ortalanır (x ≈ konuşanın merkezi, `tahta.py` çıktısındaki ölçek/konumdan: sağa yaslı 0,6 ölçekte ≈ 760).
 
 ### 9f. Stüdyo 2 kontrol listesi (render'dan önce, planla birlikte gönder)
@@ -340,8 +344,9 @@ python3 export.py teslim edit/final.mp4 edit/<ad>_ig.mp4
 - [ ] Her tahta için kare sayfası (`--still`) Semih'e gitti; öğeler TAHTA ALANI içinde, yazılar normal yazım, Türkçe karakterler doğru.
 - [ ] Rakamlar kaynaklı; grafik verisi gerçek (örnekse "örnek" yazıyor); KAP/haber birebir + kaynak notu.
 - [ ] Kişi fotoğrafı / logo / mem / B-roll yok; nesneler gerçek fotoğraf çıkartması (adaylar Semih'e gösterildi), kavramlar çizim.
-- [ ] Kalem sesi her öğede var, seviye konuşmanın ~10 dB altı; final -14 LUFS, ≤ -1 dBTP.
-- [ ] Altyazı `--stil s2`, yüze binmiyor, tahta aralığında göğüste.
+- [ ] Kalem sesi her öğede var, seviye konuşmanın 18 dB altı (otomatik, §9d); final -14 LUFS, ≤ -1 dBTP.
+- [ ] `tahta.py denetle` her tahta spec'inde 0 hata; uyarılar tek tek okundu.
+- [ ] Altyazı `s2_altyazi.py` ile: tahta aralığında başın üstündeki bantta, video aralığında çenenin altında; yüze binmiyor.
 - [ ] `qa_final.py` + kare sayfasına bak.
 - [ ] **Hızlandırma yok** (21.12.2026, Stüdyo 1 ile aynı): teslim `edit/final.mp4`'ten, normal hızda.
 

@@ -315,6 +315,11 @@ Referans: burcus.universe Reels'leri (Semih 18.12.2026'da iki video gönderdi; u
 - Seviye otomatik: `s2_birlestir.py bitir` kalem izinin aktif RMS'ini konuşmanın **18 dB altına** ayarlar (`goreli_db: -18`, üst sınır `KALEM_DB`), tizleri kısar (highshelf 4,5 kHz −7 dB, lowpass 9 kHz) ve **konuşma varken sidechain ile ayrıca bastırır** (duraklamada duyulur, cümlenin üstünde kaybolur). Neden: 19.12.2026'da -10 dB ile Kaç Lot videosunda kalem sesi Semih'in sesini bastırdı (ölçüm: kalem pencerelerinin yarısında konuşmaya 6 dB'den fazla yaklaşıyordu). Semih "kalem sesi az/çok" derse `KALEM_DB`yi değiştir.
 - Hook'ta Stüdyo 1 sesleri (`impact-bass-2` en fazla -8 dB vb.) sadece gerçekten gerekiyorsa, `--cues` ile.
 
+### 9d-2. Diş + renk (25.12.2026, Semih: "diş beyazlatmayı, stüdyo 1'in renk ayarlarını bu stüdyoya da ekle") — STANDART, sormadan uygulanır
+- **Diş beyazlatma + netlik:** `teeth_video.py` her Stüdyo 2 videosunda base'ten hemen sonra (ayarlar §5b ile aynı). Base'e sonradan yeniden çıkarılan tek klip olursa ona da uygulanır.
+- **Renk:** Stüdyo 1'in onaylı ayarları aynen. Ev çekimi (gün ışığı + LED, zeytin dalı/bej duvar) → grade `lut3d=file=luts/match_b10.cube`; diğer ışıkta "ten G" (§5). "Renkle/yüzümle oynama" kuralı (§0b Ten) burada da geçerli. Referans: Destek videosu, `examples/destek_251226/`.
+- **Hız:** normal (1,0x); ses hızlandırılmaz.
+
 ### 9e. Akış (Stüdyo 1 §2 adımları 1-3 + kesim denetimleri AYNEN: transkript, hizalama, auto_cut, `cut_audit.py`, `end_check.py`; base'te zoom/push serbest, split yok)
 ```bash
 # 1) base + diş/netlik (§5b aynen; renk: Semih'in "renkle oynama" kuralı aynen)

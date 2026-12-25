@@ -15,7 +15,7 @@ Her öğe kendi kalem/kâğıt sesini üretir (gerçek kalem kayıtları, CC0 �
 Spec:
 {"mod": "tahta" | "video",          # tahta: kâğıt + küçük konuşan; video: konuşan tam ekran, öğeler üstte (hook/kapanış)
  "giris": "kucul" | "kesme", "cikis": "buyu" | "kesme",
- "kisi": {"olcek": 0.6, "cene_y": 1340, "sag": true, "kenar": 16, "kontur": "murekkep"},   # boşsa yüzden otomatik
+ "kisi": {"olcek": 0.6, "cene_y": 1340, "sag": true, "kenar": 16, "kontur": "murekkep", "koltuk_sil": false},   # boşsa yüzden otomatik
  "ogeler": [ {"tip": "yazi", "t": 1.2, "metin": "100 TL", "x": 540, "y": 520, "boy": 120, "renk": "kirmizi"}, ... ]}
 Öğe tipleri (koordinatlar 1080×1920 çıktı pikseli, t = segment başından saniye):
   yazi   metin, x, y, boy(96), renk, hiza(m|l|r), sure, fosfor(renk), fosfor_t, alti(renk|true), ustu_t (üstünü çiz), daire_t, kontur
@@ -32,6 +32,7 @@ Spec:
   cubuk  x, y, w, h, parcalar [{oran, renk, t, tarali}], renk(çerçeve)
   pasta  x, y, r, oran, renk, sure(0.6)
   seviye   destek/direnç kırılımı: fiyat, asama, seviye, stoplar   ·   sayac  deger → yeni (yeni_t), artı/eksi rengiyle (class docstring'leri)
+  her öğe: bit = o saniyede tek başına kalkar (temizle beklemeden; konuşmayla değişen başlık satırı için)
   temizle  t  (sayfa çevir: önceki öğeler kalkar + kâğıt sesi)
 Kurallar: tamamı büyük harf yok · kişi fotoğrafı yok (cikartma kisi + not isim) · logo yok (hisse kodu yaz) ·
 öğe konuşanın yüzüne binmez (tahta modunda konuşan en üstte) · yeni öğe ~0.8-1.5 sn'de bir, anahtar kelimeyle.
@@ -561,7 +562,7 @@ class Kart(Oge):
 class Seviye(Oge):
     """destek/direnç anlatımı (25.12.2026): fiyat çizgisi aşama aşama çizilir, seviye çizgisi + yığılan stop etiketleri, sonra patlama.
     x, y, w, h · fiyat [[0-1 konum, fiyat]..] · asama [{t, son(index), sure, renk}..] (her aşama çizgiyi o noktaya uzatır)
-    seviye {fiyat, t, metin} · stoplar {fiyatlar[..], t, ara(0.18), patla_t} · alt/ust (fiyat aralığı) · ornek (varsayılan true: "örnek" yazar)"""
+    seviye {fiyat, t, metin} · stoplar {fiyatlar[..], t, ara(0.18) | zamanlar[..], metinler[..], patla_t} · alt/ust (fiyat aralığı) · ornek (varsayılan true: "örnek" yazar)"""
 
     def hazirla(self):
         s = self.s
@@ -578,8 +579,10 @@ class Seviye(Oge):
         self.sev_s = pil2surf_wh(yazi_sprite(sv.get("metin", f"destek {sv['fiyat']}"), "el", boy, renk("yesil"))) if sv else None
         self.etk = []
         for k, v in enumerate(st.get("fiyatlar", [])):
-            self.etk.append((float(st["t"]) + k * float(st.get("ara", 0.18)), self.fy(v),
-                             pil2surf_wh(yazi_sprite("stop", "el", int(boy * 0.8), renk("sari"))),
+            m = st["metinler"][k] if st.get("metinler") else "stop"
+            tk = float(st["zamanlar"][k]) if st.get("zamanlar") else float(st["t"]) + k * float(st.get("ara", 0.18))
+            self.etk.append((tk, self.fy(v),
+                             pil2surf_wh(yazi_sprite(m, "el", int(boy * 0.8), renk("sari"))),
                              pil2surf_wh(yazi_sprite("satış", "el", int(boy * 0.8), renk("kirmizi")))))
         self.orn = pil2surf_wh(yazi_sprite("örnek", "el", 32, renk("murekkep"))) if s.get("ornek", True) else None
 
@@ -613,7 +616,7 @@ class Seviye(Oge):
             patla = pt is not None and t >= float(pt) + k * 0.07
             sf, (tw, th) = sat_s if patla else dur_s
             u = back(ramp(t, float(pt) + k * 0.07, 0.25)) if patla else back(ramp(t, ts, 0.28))
-            cx = self.x + self.w * (0.18 + 0.44 * (k + 0.5) / n)   # yığın çizgi boyunca yana dizilir, üst üste binmez
+            cx = self.x + self.w * (0.21 + 0.44 * (k + 0.5) / n)   # yığın çizgi boyunca yana dizilir, üst üste binmez
             rr = renk("kirmizi") if patla else renk("sari")
             ctx.save(); ctx.translate(cx, yy); ctx.scale(max(u, 0.01), max(u, 0.01))
             ctx.rectangle(-tw / 2 - 8, -th / 2 - 4, tw + 16, th + 8); ctx.set_source_rgba(*c4(rr, 0.20 if patla else 0.12)); ctx.fill_preserve()
@@ -721,6 +724,8 @@ class Tahta:
         self.GD, self.CD = 0.45, 0.4
 
     def bitis(self, o):
+        if o.s.get("bit") is not None:   # 25.12.2026: tek öğe erken kalkar (konuşmayla değişen başlık satırı)
+            return min([float(o.s["bit"])] + [c for c in self.temizle if c > o.t0])
         for c in self.temizle:
             if c > o.t0:
                 return c
@@ -799,6 +804,7 @@ def yuz_olc(seg, dur):
 
 class Kisi:
     def __init__(self, cfg, olcum):
+        self.cfg = cfg
         self.kenar = int(cfg.get("kenar", 16)); self.kont = int(cfg.get("kontur_kalinlik", 4))
         self.kont_rgb = renk(cfg.get("kontur", "murekkep"))
         cene_y = float(cfg.get("cene_y", 1350))
@@ -894,6 +900,12 @@ def kare_uret(tahta, kisi, fr, al, t):
     can = pap.copy() if pa >= 0.999 else (fr.astype(np.float32) * (1 - pa) + pap.astype(np.float32) * pa).astype(np.uint8)
     can = bindir(can, tahta.katman(t))
     af = al.astype(np.float32) / 255
+    if kisi.cfg.get("koltuk_sil"):   # 25.12.2026: alt köşelerde maskeye takılan açık renk koltuk parçası (koyu kıyafette)
+        y0, xl, xr = int(H * 0.78), int(W * 0.32), int(W * 0.80)
+        for sl in ((slice(y0, H), slice(0, xl)), (slice(y0, H), slice(xr, W))):
+            lum = cv2.GaussianBlur(cv2.cvtColor(fr[sl], cv2.COLOR_RGB2GRAY), (0, 0), 4)
+            ac = cv2.dilate((lum > 78).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32)
+            af[sl] *= 1 - cv2.GaussianBlur(ac, (0, 0), 3)
     return kisi.yerlestir(can, fr, af, s, ox, oy, ka)
 
 

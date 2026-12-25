@@ -20,6 +20,7 @@ def main():
     ap.add_argument("--tahta", action="append", required=True, help="a-b:y")
     ap.add_argument("--words", default="3")
     ap.add_argument("--y-max", default="1420")
+    ap.add_argument("--video-y", help="video aralığında sabit en üst y (uzun sakalda çene ölçümü yetmez: sakal ucunun altını ver, ör. 1470)")
     ap.add_argument("-o", type=Path, required=True)
     a = ap.parse_args()
     ar = sorted((float(r.split("-")[0]), float(r.split("-")[1]), float(y)) for r, y in (t.split(":") for t in a.tahta))
@@ -38,7 +39,7 @@ def main():
     ws = kcap.words_out(a.edit_dir)
     ic = lambda w: any(s <= w["s"] < e for s, e, _ in ar)
     if any(not ic(w) for w in ws):
-        gecis("video", [(s, e) for s, e, _ in ar], "--face", str(a.face), "--y-max", a.y_max)
+        gecis("video", [(s, e) for s, e, _ in ar], "--face", str(a.face), "--y-max", a.video_y or a.y_max, *(["--y", a.video_y] if a.video_y else []))
     for i, (s, e, y) in enumerate(ar):
         if any(s <= w["s"] < e for w in ws):
             gecis(f"tahta{i}", [(0, s), (e, end + 1)], "--no-face", "--y", str(y))

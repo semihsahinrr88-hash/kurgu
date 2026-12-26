@@ -355,7 +355,7 @@ python3 export.py teslim edit/final.mp4 edit/<ad>_ig.mp4
 - [ ] Altyazı `s2_altyazi.py` ile: tahta aralığında başın üstündeki bantta, video aralığında çenenin altında; yüze binmiyor.
 - [ ] Çekimde Semih kadraja yakınsa: hesap/ayrı klip bölümünü ayrı tahta segmenti yap (`kisi.olcek` 0,64), altyazı için `s2_altyazi.py --video-y 1470` (sakal ucunun altı), koltuk görünüyorsa `kisi.koltuk_sil: true`. Örnek: `examples/destek_251226/`.
 - [ ] Konuşan küçülür/büyürken altyazı alnına binmesin: `s2_altyazi.py --gizle <giriş−0,1>-<giriş+0,45> --gizle <çıkış−0,4>-<çıkış>`. Segment sınırlarında (±2 kare) çıplak base parlaması var mı bak.
-- [ ] Kapak: ağzı kapalı, sakin bir kare; yüz yakınsa `export.py cover --y 0.695`.
+- [ ] Kapak: ağzı kapalı, sakin bir kare; yüz yakınsa `export.py cover --y 0.695`. Başlıkta `|` elle satır kırar (`"En iyi sistem de|*art* *arda* *10* *kez*|kaybettirir"`): vurgulu ifade tek satırda kalsın, en fazla 3 satır (3:4 ızgarada kesilmesin, 1080x1440 orta kırpmayla kontrol et). Satır 104 px Montserrat Black ile 940 px'i geçmesin.
 - [ ] `qa_final.py` + kare sayfasına bak.
 - [ ] **Hızlandırma yok** (21.12.2026, Stüdyo 1 ile aynı): teslim `edit/final.mp4`'ten, normal hızda.
 

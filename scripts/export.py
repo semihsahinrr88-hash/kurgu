@@ -49,6 +49,8 @@ def teslim(src, out, mb):
 
 
 def wrap(draw, text, font, maxw):
+    if "|" in text:  # elle satır kırma: "Doğru sistem bile|*art* *arda* *10* *kez*|kaybettirir"
+        return [ln for part in text.split("|") for ln in wrap(draw, part.strip(), font, maxw)]
     words, lines, cur = text.split(), [], ""
     for w in words:
         t = (cur + " " + w).strip()

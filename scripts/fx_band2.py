@@ -43,8 +43,8 @@ class Glass(Base):
         P=self.P=110; a=np.zeros((h+2*P,w+2*P),np.float32); a[P:-P,P:-P]=cv2.resize(self.m,(w,h),interpolation=cv2.INTER_AREA)
         self.sh=np.clip(.34*cv2.GaussianBlur(a,(0,0),34)+.22*cv2.GaussianBlur(a,(0,0),8),0,1)
     def frame(self,i,t,img,mk):
-        w,h=self.w,self.h; s=spring(t-.03); q=inout3(ramp(t,self.dur-.26,.26))
-        op=min(1,ramp(t,.03,.16))*(1-q)
+        w,h=self.w,self.h; s=1. if self.g("devam") else spring(t-.03); q=0. if self.g("kal") else inout3(ramp(t,self.dur-.26,.26))
+        op=(1. if self.g("devam") else min(1,ramp(t,.03,.16)))*(1-q)   # devam/kal: aynı kart kesintisiz sürer (ardışık basamaklar)
         if op<=.003: return img.copy()
         x=self.g("x",60); y=self.g("y",225)
         sc=(.93+.07*s)*(1+.004*t)*(1-.03*q); rx=(1-s)*.30
@@ -125,7 +125,7 @@ class Stat2(Glass):
     def content(self,c,d,t):
         w=self.w; at=self.g("at",.2); col={"up":UP,"down":DN,"white":WH}[self.g("col","white")]
         e,o=rise(t,.12); T(d,44,62+o,self.g("eyebrow",""),"semi",28,MU,e)
-        e,o=rise(t,at-.1); p=1-(1-ramp(t,at,.8))**4; v=self.g("num")*p; s=self.g("sign","")+(tr1(v) if self.g("dec",0) else str(round(v)))
+        e,o=rise(t,at-.1); p=1-(1-ramp(t,at,.8))**4; v=self.g("num")*p; s=self.g("sign","")+(tr1(v) if self.g("dec",0) else f"{round(v):,}".replace(",","."))
         ww=T(d,40,190+o,s,"black",140,col,e); T(d,40+ww+18,190+o,self.g("unit",""),"bold",48,WH,e)
         if self.g("note"): e,o=rise(t,at+.3); T(d,w-44,62+o,self.g("note"),"semi",28,MU,e,True)
 @fx("bol2","v2 bölüşüm: tek çubuk ikiye ayrılır. eyebrow, frac, left{value,label}, right{value,label}, at, at2")
@@ -228,7 +228,7 @@ class Fiyat2(Glass):
         if len(pts)>1: poly(c,pts,col,5,e)
         D=ImageDraw.Draw(c); px,py=pts[-1]; D.ellipse([(px-10)*S,(py-10)*S,(px+10)*S,(py+10)*S],fill=col+(int(255*e),))
         if self.g("label"):
-            e2,o2=rise(t,at[-1]-.35); T(d,w-44,196+o2,self.g("label"),"xb",48,WH,e2,True)
+            e2,o2=rise(t,float(self.g("label_at",at[-1]-.35))); T(d,w-44,196+o2,self.g("label"),"xb",48,WH,e2,True)
         else:
             u=self.g("unit","TL"); ux=L(u,"bold",40); T(D,w-44,206+o,u,"bold",40,WH,e,True); T(D,w-44-ux-14,206+o,nk(val),"black",104,WH if not down else DN,e,True)
 @fx("cift2","v2 iki değer yan yana. a{label,value,unit}, b{...}, at[2]")
@@ -310,3 +310,31 @@ class Adim2(Glass):
             x=44+k*g; on=inout3(ramp(t,at[k],.35)); rr(d,x,88,x+g-14,98,5,fill=WH+(36,))
             if on>.02: rr(d,x,88,x+(g-14)*on,98,5,fill=(UP if k==n-1 else AC)+(255,))
             e,o=rise(t,.25+.08*k); T(d,x,160+o,s,"xb",min(38,min(38*(g-30)/L(z,"xb",38) for z in A)),WH,e*(.4+.6*on))
+
+@fx("basamak2","v2 merdiven: n basamak, k aktif. k, ust (eşik), alt (koşul), eylem [satırlar], at[] (eşik, eylem1, eylem2..), renk, devam/kal (kesintisiz geçiş)")
+class Basamak2(Glass):
+    def height(self): return 316
+    def content(self,c,d,t):
+        w=self.w; k=int(self.g("k")); at=self.g("at"); bw,gp,B=74,8,272; dv=self.g("devam")
+        for i in range(4):
+            x=44+i*(bw+gp); h=52+44*i; rr(d,x,B-h,x+bw,B,10,fill=WH+(30,))
+            if i<k-1: rr(d,x,B-h,x+bw,B,10,fill=(38,104,114,255))
+            if i==k-1:
+                q=1-(1-ramp(t,.05 if dv else .3,.5))**4
+                if h*q>8: rr(d,x,B-h*q,x+bw,B,10,fill=AC+(255,))
+            on=i==k-1; n=str(i+1); T(d,x+bw/2-L(n,"black",34)/2,B-14,n,"black",34,(14,32,37) if on else MU,1 if on or i<k-1 else .7)
+        X=404; e,o=rise(t,max(.05,at[0]-.1)); T(d,X,84+o,self.g("alt"),"semi",28,MU,e); T(d,X-2,150+o,self.g("ust"),"black",56,WH,e)
+        d.rectangle([X*S,174*S,(X+(w-44-X)*out3(ramp(t,at[0],.5)))*S,174*S+2],fill=WH+(44,)); col={"down":DN,"up":UP,"ac":AC,"white":WH}[self.g("renk","up")]
+        for j,s in enumerate(self.g("eylem")):
+            e,o=rise(t,at[1+j]-.05); sz=min(40,40*(w-44-X)/L(s,"xb",40)); T(d,X,222+48*j+o,s,"xb",sz,col if j==0 else WH,e)
+@fx("oy4","v2 dört seçenek: eyebrow, items[4] (alt yazı), note, at")
+class Oy4(Glass):
+    def height(self): return 290
+    def content(self,c,d,t):
+        w=self.w; a0=float(self.g("at")[0]); e,o=rise(t,.12); T(d,44,64+o,self.g("eyebrow"),"semi",30,WH,e); g=(w-88+18)/4
+        for k,s in enumerate(self.g("items")):
+            t0=a0+.13*k; q=spring(t-t0,2.4,.75); e,_=rise(t,t0,.3)
+            if t<t0: continue
+            x=44+k*g; y=92+(1-q)*20; bw=g-18; rr(d,x,y,x+bw,y+124,20,fill=(AC if k%2==0 else (236,241,242))+(int(255*e),))
+            n=str(k+1); T(d,x+bw/2-L(n,"black",60)/2,y+66,n,"black",60,(14,32,37),e); T(d,x+bw/2-L(s,"semi",26)/2,y+103,s,"semi",26,(14,32,37),e)
+        e,o=rise(t,a0+.6); T(d,44,256+o,self.g("note",""),"semi",26,MU,e)

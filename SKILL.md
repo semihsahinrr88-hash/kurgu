@@ -374,6 +374,8 @@ python3 export.py teslim edit/final.mp4 edit/<ad>_ig.mp4
 - [ ] Konuşan küçülür/büyürken altyazı alnına binmesin: `s2_altyazi.py --gizle <giriş−0,1>-<giriş+0,45> --gizle <çıkış−0,4>-<çıkış>`. Segment sınırlarında (±2 kare) çıplak base parlaması var mı bak.
 - [ ] Kapak: ağzı kapalı, sakin bir kare; yüz yakınsa `export.py cover --y 0.695`. Başlıkta `|` elle satır kırar (`"En iyi sistem de|*art* *arda* *10* *kez*|kaybettirir"`): vurgulu ifade tek satırda kalsın, en fazla 3 satır (3:4 ızgarada kesilmesin, 1080x1440 orta kırpmayla kontrol et). Satır 104 px Montserrat Black ile 940 px'i geçmesin.
 - [ ] `qa_final.py` + kare sayfasına bak.
+- [ ] **Elde mikrofon varsa** maske delinir (tüyün çevresi beyaz konturlu boşluk olur): `KESIT_DOLDUR=0.77` ile `tahta.py` çalıştır (28.12.2026, `examples/hacim_281226/s2.sh`). Önbellekteki `.src.*` dosyalarını önce sil.
+- [ ] **Açık renk kıyafet:** `kcap.mov`'a alfadan bulanık koyu gölge ekle (`gblur sigma=9`), beyaz altyazı bejde kayboluyor.
 - [ ] **Hızlandırma yok** (21.12.2026, Stüdyo 1 ile aynı): teslim `edit/final.mp4`'ten, normal hızda.
 
 **Durum (18.12.2026):** stüdyo kuruldu; motor referans görüntüyle içeride test edildi (kesit ~180 ms/kare, 12 sn tahta ~40 sn render, birleştirme -14,2 LUFS). Semih'in kendi çekimiyle ilk deneme henüz yapılmadı ("demoyu sonra test ederiz") — ilk gerçek kurguda ölçek/tahta alanı ve kalem sesi seviyesini Semih'e kareyle onaylat.

@@ -17,6 +17,7 @@ import numpy as np
 
 MODEL_ADAY = [Path.home() / "studio/models/rvm_mobilenetv3_fp32.onnx",
               Path(__file__).resolve().parent.parent / "models/rvm_mobilenetv3_fp32.onnx"]
+DOLDUR = float(os.environ.get("KESIT_DOLDUR", 0))   # 0-1: karenin bu yüksekliğinden aşağısı (ör. 0.77)
 URL = "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx"
 
 
@@ -64,6 +65,10 @@ def alfa_uret(seg: Path, out: Path | None = None, genislik=720, fps=30) -> Path:
         _, pha, *rec = s.run(None, {"src": x, "r1i": rec[0], "r2i": rec[1], "r3i": rec[2], "r4i": rec[3], "downsample_ratio": dr})
         a = pha[0, 0]
         a = np.clip((a - 0.06) / 0.88, 0, 1)   # yarı saydam sisi at, kenar yumuşak kalsın
+        if DOLDUR:   # elde tutulan mikrofon/tüy maskede delik açıyordu: bu satırın altında gövdenin iki ucu arası dolu kabul edilir
+            y0 = int(DOLDUR * h); g = a[y0:] > 0.5; ilk = np.argmax(g, 1); son = g.shape[1] - np.argmax(g[:, ::-1], 1); xs = np.arange(g.shape[1])[None]
+            ic = (xs >= ilk[:, None]) & (xs < son[:, None]) & g.any(1)[:, None]; r = np.clip(np.arange(h - y0) / (0.03 * h), 0, 1)[:, None]
+            a = a.copy(); a[y0:] = np.maximum(a[y0:], ic * r)
         wr.stdin.write((a * 255).astype(np.uint8).tobytes()); n += 1
     rd.wait(); wr.stdin.close(); wr.wait()
     tmp.replace(out)

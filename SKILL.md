@@ -28,6 +28,19 @@ Repo bu oturumda yoksa önce `add_repo(owner="semihsahinrr88-hash", repo="kurgu"
 - **Ses-dudak senkronu (base):** render.py klipleri ayrı AAC ile kodlayıp `concat -c copy` ile birleştiriyordu; her birleşimde ses ~21 ms geç kalıyor, 31 kesimde sonda 0,6 sn (19.12.2026, Semih: "ağız ses senkronu bozuk"; hızlandırmayla ilgisi yoktu). Artık render.py concat'tan sonra `ses_onar.duzelt()` ile sesi ham kaynaktan PCM, her klibin kare süresine hizalı yeniden kurar. Eski bir projede: `python3 ses_onar.py <edit> --video edit/base.mp4 --video edit/base_t.mp4 [--video edit/s2_stage1.mp4]` sonra bitir/export. Kontrol: klip başına ses-ham kayması ≤ 1 kare.
 - **Seviye adımı pompalamaz** (render.py `apply_loudnorm_two_pass`): loudnorm linear hedefe sığmazsa ffmpeg sessizce `dynamic` moda (3 sn AGC) düşüyor ve sesi 1-11 dB arası açıp kısıyordu, duraklamalarda kalem/oda sesi yükseliyordu. Artık o durumda kompresör (3:1) + sabit kazanç + limiter (`_konusma_zinciri`) çalışır; log'da `seviye: kompresör+limiter` görünür.
 
+## 0a. STÜDYO 1 GÜNCEL STİL (28.12.2026 — Semih onayladı; aşağıdaki eski kart/efekt kurallarıyla çelişirse BU bölüm geçerli)
+Semih kurgunun "Claude editlemiş" havasından çıkmasını istedi; Vestel/Togg Reels'ini izleyip "video tamam, yeni stili de kaydet, Stüdyo 1 böyle devam etsin" dedi. Referans: `examples/vestel_281226/`. **Renk ve diş beyazlatmaya dokunulmaz.**
+- **Kartlar `fx_band2.py`** (buzlu cam): `deal2 stat2 bol2 yil2 soru2 asil2 oy2 stock_card2 bars2`. Eski `fx_band.py` kartlarından v2 karşılığı olmayan (`year`, `locked_list`, `source_card`, `versus`) gerekirse önce Glass'tan v2'si yazılır; eski ve yeni görünüm aynı videoda karışmaz.
+- **Az ama güçlü:** 50 sn'de ~8 kart anı + 1 gömülü kelime + 1-2 stok klip. Vitrin efekti ve whip geçişi yok; konu değişimi sert kesim + küçük yakınlaştırma farkıyla verilir. (0b'deki "5-8 fx", "whip_pan her konu değişiminde" ve "her madde split+prop" bu stilde zorunlu değil.)
+- **Kart hikâye anlatır:** aynı kart cümleler boyunca kalıp değişebilir (`asil2`: "?" bekler, cevap söylenince rakam gelir). Kart, rakam söylenmeden en fazla ~0,4 sn önce girer; boş kart beklemez.
+- **Gömülü kelime** kırık beyaz (#F3F7F7), alt kısmı saçın arkasında. Konuşanın pikseli maskeden ALINMAZ, sadece alfa kullanılır (webm'den alınca ten pembeleşiyordu) → `film.py`.
+- **Açılış karesi (Semih yakaladı):** video ağız hazırlığıyla (dudak sıkılı, göz açık) başlamaz. İlk ~18 kareye bak; ses kırpılmadan ilk 0,6 sn'nin görüntüsü konuşan kareden başlatılıp sese yetiştirilir + 0,45 sn'lik hafif geri açılma (`film.py` render, `A60`).
+- **Altyazı sakala da binmez:** yakın çekimde `kcap.py --y 1550 --y-max 1550`, zoom en fazla 1,08. `qa_final.py` bu durumda alt güvenli alan için uyarı verir (alt ~303 px); bilinen takas, Semih'e Instagram önizlemesine bakmasını söyle.
+- **Kapanış:** izleyiciye iki seçenekli soru (`oy2`, içinde "Yatırım tavsiyesi değildir") + 1,8 sn donmuş kare. "Kaydet, yoruma yaz X" kalıbı yok.
+- **Efekt sesleri kısık** (-14…-22 dB), sadece kart girişi / rakam inişi / zirve.
+- **Birleştirme tek geçiş:** `film.py info | still t… | render`, sonra `fin.sh`. Kendi projen için `card(...)` satırlarını ve `B` listesini değiştir. 50 sn ≈ 6 dk.
+- **Kapak:** `kapak_kare.py <proje>` ağzı kapalı 12 kare bulur → `export.py cover --y 0.675`; baş yüksekse kareyi ~%10 büyütüp yukarı kaydır, 3:4 kırpmada 3. satır kesilmesin.
+
 ## 0b. STANDART KONTROL LİSTESİ (her Reels'te, render'dan önce tek tek işaretle — 04.11.2026)
 Bu dosya (repodaki SKILL.md) tek doğru kaynak. Hesaptaki skill kopyası bununla çelişirse BU dosya geçerli.
 03.11'deki #2 kurgusunda eski kopyaya bakılıp aşağıdakilerin yarısı atlandı; Semih yakaladı. Planla birlikte bu listeyi de gönder.
@@ -203,7 +216,7 @@ Spec: `{"fx": "<ad>", "theme": "petrol|krem", ...}` — koordinatlar çıktı pi
 - **Referans efektleri (`fx_ref.py`, 01.12.2026 — elifnurozdemir.co "Bu videoyu Claude editledi" Reels'inden):** `pills` (maskesiz; items [{text,x,y,rot}], at[], size 62, dim) · `sticker_word` (maskeli; word, bg, rows 5, border 16, speed). Tamamı büyük harf yok; haplarda vurgu `*kelime*` petrol.
 - Demo: `examples/fx_demo/` (24 efektin spec'leri). Yeni efekt gerekirse `fx.py`'ye `@fx("ad", "açıklama")` sınıfı ekle + push.
 
-### 4e. Baş üstü bandı bileşenleri (`fx_band.py`, fx.py'ye kayıtlı) — 20.10.2026
+### 4e. Baş üstü bandı bileşenleri (`fx_band.py`) — ESKİ görünüm, yenisi §0a `fx_band2.py`
 Hepsi `fx.py spec.json --base edit/base.mp4 --at T --dur D -o edit/fx/x.mp4` ile (opak segment, §4d birleştirme). Koyu petrol kart (#101E22), vurgu `accent_video` #35C2D2, beyaz metin; `y` ile dikey konum (önce `--still` ile başın üst sınırına bak, kart başa değmesin).
 - `year`: to, from, label, y, size — takvim yaprağı yerine (Semih "1B — sadece yıl"ı seçti; takvim kaba bulundu).
 - `locked_list`: title, eyebrow, items, opened (açık başlayan sayısı), unlock (bu segmentte açılacak index), at — maddeli videoda hook'ta (opened 0, unlock null) + her madde başında 1.5-2.5 sn.

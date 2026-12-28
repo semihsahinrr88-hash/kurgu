@@ -163,12 +163,12 @@ class Yil2(Glass):
         T(d,X+146,196+o,self.g("y2"),"semi",30,MU,e); T(d,X+144,248+o,self.g("v2"),"xb",42,WH,e); T(d,X+146,284+o,self.g("n2",""),"semi",26,MU,e)
 @fx("soru2","v2 iki soru: eyebrow, items[2], at[2]; söylenen soru parlar")
 class Soru2(Glass):
-    def height(self): return 296
+    def height(self): return 296 if len(self.g("items"))<3 else 340
     def content(self,c,d,t):
         w=self.w; at=self.g("at"); e,o=rise(t,.12); T(d,44,64+o,self.g("eyebrow",""),"semi",28,MU,e)
         d.rectangle([44*S,92*S,(44+(w-88)*out3(ramp(t,.2,.5)))*S,92*S+2],fill=WH+(44,))
         for k,s in enumerate(self.g("items")):
-            y=160+92*k; e,o=rise(t,.25+.1*k); on=ramp(t,at[k],.25); off=ramp(t,at[k+1],.25) if k+1<len(at) else 0
+            y=(160+92*k) if len(self.g("items"))<3 else (154+72*k); e,o=rise(t,.25+.1*k); on=ramp(t,at[k],.25); off=ramp(t,at[k+1],.25) if k+1<len(at) else 0
             q=on*(1-.5*off); a=e*(.38+.62*q); n=str(k+1)
             col=tuple(int(MU[i]+(AC[i]-MU[i])*q) for i in range(3)); T(d,46,y+o,n,"black",56,col,a); T(d,112,y-3+o,s,"xb",46,WH,a)
 @fx("asil2","v2 bir kerelik ↔ asıl iş. rows[2]{label,sub,num,sign,col}, at[2]; ikinci satır at'e kadar '?' durur")
@@ -197,3 +197,79 @@ class Oy2(Glass):
             x=44+k*(bw+24); y=94+(1-q)*20; rr(d,x,y,x+bw,y+100,22,fill=(AC if k==0 else (236,241,242))+(int(255*e),))
             tw=L(s,"xb",42); T(d,x+(bw-tw)/2,y+65,s,"xb",42,(14,32,37),e)
         e,o=rise(t,at[1]+.25); T(d,44,246+o,self.g("note",""),"semi",26,MU,e)
+
+# ── 28.12.2026: "iki kişi aynı hisse" kurgusuyla gelen kartlar ──
+def nk(v): return f"{int(round(v)):,}".replace(",",".")
+def key(t,ks,ease=inout3):
+    """ks=[(t,değer,geçiş_sn)...]: t'de o değere doğru geçer"""
+    v=ks[0][1]
+    for t0,x,d in ks[1:]: v+= (x-v)*ease(ramp(t,t0,d))
+    return v
+def dash(d,a,b,go,col,w=5,on=9,step=17):
+    n=math.hypot(b[0]-a[0],b[1]-a[1]); k=0
+    while k<min(n,go):
+        q=min(k+on,n,go); f=lambda u:((a[0]+(b[0]-a[0])*u/n)*S,(a[1]+(b[1]-a[1])*u/n)*S); d.line([f(k),f(q)],fill=col,width=w); k+=step
+@fx("fiyat2","v2 fiyat çizgisi. eyebrow, pts[(x0-1,fiyat)], at[] (her noktaya varış), unit, label (rakam yerine yazı)")
+class Fiyat2(Glass):
+    def height(self): return 300
+    def content(self,c,d,t):
+        w=self.w; P=self.g("pts"); at=self.g("at"); e,o=rise(t,.1); T(d,44,64+o,self.g("eyebrow",""),"semi",28,MU,e)
+        X0,X1,Y0,Y1=48,(620 if not self.g("label") else 560),258,104; mx=max(p[1] for p in P); mn=min(p[1] for p in P)
+        pos=lambda p:(X0+(X1-X0)*p[0],Y0-(Y0-Y1)*(p[1]-mn)/((mx-mn) or 1))
+        pts=[pos(P[0])]; val=P[0][1]; down=False
+        for k in range(1,len(P)):
+            d0=max(.15,at[k]-at[k-1]) if k>1 else max(.15,min(.7,at[k]-.3)); u=inout3(ramp(t,at[k]-d0,d0))
+            if u<=0: break
+            a,b=pos(P[k-1]),pos(P[k])
+            for q in np.linspace(0,u,max(2,int(40*u)))[1:]:
+                pts.append((a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*inout3(q)))
+            val=P[k-1][1]+(P[k][1]-P[k-1][1])*inout3(u); down=P[k][1]<P[k-1][1] if P[k][1]!=P[k-1][1] else down
+        col=DN if down else (UP if val>=P[0][1] and len(pts)>2 and max(at)<t+.8 else AC)
+        if len(pts)>1: poly(c,pts,col,5,e)
+        D=ImageDraw.Draw(c); px,py=pts[-1]; D.ellipse([(px-10)*S,(py-10)*S,(px+10)*S,(py+10)*S],fill=col+(int(255*e),))
+        if self.g("label"):
+            e2,o2=rise(t,at[-1]-.35); T(d,w-44,196+o2,self.g("label"),"xb",48,WH,e2,True)
+        else:
+            u=self.g("unit","TL"); ux=L(u,"bold",40); T(D,w-44,206+o,u,"bold",40,WH,e,True); T(D,w-44-ux-14,206+o,nk(val),"black",104,WH if not down else DN,e,True)
+@fx("cift2","v2 iki değer yan yana. a{label,value,unit}, b{...}, at[2]")
+class Cift2(Glass):
+    def height(self): return 210
+    def content(self,c,d,t):
+        w=self.w; at=self.g("at"); d.rectangle([560*S,46*S,560*S+2,(46+118*out3(ramp(t,.15,.4)))*S],fill=WH+(40,))
+        for k,(x,q) in enumerate(((44,self.g("a")),(600,self.g("b")))):
+            e,o=rise(t,.12+.06*k); T(d,x,68+o,q["label"],"semi",28,MU,e); e,o=rise(t,at[k]-.08); p=1-(1-ramp(t,at[k]-.05,.7))**4
+            ww=T(d,x-2,158+o,nk(q["value"]*p),"black",82,WH,e); T(d,x+ww+12,158+o,q["unit"],"bold",36,WH,e)
+@fx("deger2","v2 canlı hesap: lot × fiyat. eyebrow, lot, fiyat=[(t,fiyat,sn)...], at_lot, son (t: sonuç parlar)")
+class Deger2(Glass):
+    def height(self): return 290
+    def content(self,c,d,t):
+        w=self.w; lot=self.g("lot"); base=self.g("fiyat")[0][1]; f=key(t,self.g("fiyat")); e,o=rise(t,.12)
+        T(d,44,64+o,self.g("eyebrow",""),"semi",28,MU,e); e1,o1=rise(t,self.g("at_lot",.2)); T(d,w-44,66+o1,f"{lot} lot","xb",40,WH,e1,True)
+        d.rectangle([44*S,92*S,(44+(w-88)*out3(ramp(t,.2,.5)))*S,92*S+2],fill=WH+(44,))
+        r=f/base; col=WH if r>.985 else DN
+        e,o=rise(t,.3); T(d,44,142+o,"Hisse","semi",28,MU,e); ww=T(d,42,216+o,nk(f),"black",72,col,e); T(d,42+ww+10,216+o,"TL","bold",34,WH,e)
+        e,o=rise(t,.4); T(d,w-44,142+o,"Parası","semi",28,MU,e,True); ux=L("TL","bold",34); T(d,w-44,216+o,"TL","bold",34,WH,e,True); T(d,w-44-ux-10,216+o,nk(lot*f),"black",72,col,e,True)
+        rr(d,44,244,w-44,256,6,fill=WH+(int(36*e),)); rr(d,44,244,44+(w-88)*r*out3(ramp(t,.4,.6)),256,6,fill=(AC if col==WH else DN)+(255,))
+@fx("alim2","v2 bölerek alım: eyebrow, alim[{fiyat,lot}], at[] (alım anı), at_lot (toplam lot), at2 (toplam TL), son_fiyat")
+class Alim2(Glass):
+    def height(self): return 372
+    def content(self,c,d,t):
+        w=self.w; A=self.g("alim"); at=self.g("at"); n=len(A); cw=(w-88)/n; mx=max(a["lot"] for a in A); B=232; e,o=rise(t,.12)
+        T(d,44,62+o,self.g("eyebrow",""),"semi",28,MU,e); d.rectangle([44*S,262*S,(44+(w-88)*out3(ramp(t,.2,.5)))*S,262*S+2],fill=WH+(50,)); lot=0
+        for k,a in enumerate(A):
+            x=44+k*cw; e0,o0=rise(t,.25+.08*k); on=ramp(t,at[k],.2); H=118*a["lot"]/mx; h=H*(1-(1-ramp(t,at[k],.7))**4)
+            rr(d,x,B-H,x+74,B,10,fill=WH+(int(24*e0),)); rr(d,x,B-h,x+74,B,10,fill=(AC if a["fiyat"]>=A[0]["fiyat"] else UP)+(255,)) if h>6 else None
+            T(d,x+94,B-50+o0,f'{a["fiyat"]} TL',"xb",38,WH,e0*(.45+.55*on)); e1,o1=rise(t,at[k]+.1); T(d,x+94,B-8+o1,f'{a["lot"]} lot',"bold",32,MU,e1); lot+=a["lot"]*out3(ramp(t,at[k],.6))
+        e,o=rise(t,.35); ww=T(d,42,338+o,nk(lot),"black",62,WH,e); T(d,42+ww+12,338+o,"lot","bold",32,WH,e)
+        t2=self.g("at2"); e,o=rise(t,t2-.06); p=1-(1-ramp(t,t2-.05,.7))**4; ux=L("TL","bold",34); T(d,w-44,338+o,"TL","bold",34,WH,e,True); T(d,w-44-ux-10,338+o,nk(lot*self.g("son_fiyat")*p),"black",62,UP,e,True)
+@fx("catal2","v2 iki yol: çizgi düşer, sonra ikiye ayrılır. eyebrow, a, b (metin), at[2]")
+class Catal2(Glass):
+    def height(self): return 300
+    def content(self,c,d,t):
+        w=self.w; a1,a2=self.g("at"); e,o=rise(t,.1); T(d,44,64+o,self.g("eyebrow",""),"semi",28,MU,e)
+        A,M,U,V=(50,120),(210,198),(390,116),(390,262); u=inout3(ramp(t,.15,.5)); poly(c,[A,(A[0]+(M[0]-A[0])*u,A[1]+(M[1]-A[1])*u)],(205,216,218),5,e)
+        for (E_,col,t0,s,y) in ((U,UP,a1,self.g("a"),130),(V,DN,a2,self.g("b"),246)):
+            D=ImageDraw.Draw(c); dash(D,M,E_,math.hypot(E_[0]-M[0],E_[1]-M[1])*ramp(t,.45,.4),(150,168,172,150))
+            q=inout3(ramp(t,t0,.5)); 
+            if q>0: poly(c,[M,(M[0]+(E_[0]-M[0])*q,M[1]+(E_[1]-M[1])*q)],col,6,1); D=ImageDraw.Draw(c); x,yy=M[0]+(E_[0]-M[0])*q,M[1]+(E_[1]-M[1])*q; D.ellipse([(x-10)*S,(yy-10)*S,(x+10)*S,(yy+10)*S],fill=col+(255,))
+            e2,o2=rise(t,.5); T(D,430,y+o2,s,"xb",38,col if t>=t0 else MU,e2*(.4+.6*ramp(t,t0,.25)))

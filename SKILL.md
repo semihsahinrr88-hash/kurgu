@@ -377,6 +377,7 @@ python3 export.py teslim edit/final.mp4 edit/<ad>_ig.mp4
 - [ ] `qa_final.py` + kare sayfasına bak.
 - [ ] **Elde mikrofon varsa** maske delinir (tüyün çevresi beyaz konturlu boşluk olur): `KESIT_DOLDUR=0.77` ile `tahta.py` çalıştır (28.12.2026, `examples/hacim_281226/s2.sh`). Önbellekteki `.src.*` dosyalarını önce sil.
 - [ ] **Açık renk kıyafet:** `kcap.mov`'a alfadan bulanık koyu gölge ekle (`gblur sigma=9`), beyaz altyazı bejde kayboluyor.
+- [ ] **Elde tablet/telefon ekranı görünüyorsa** ön kamera çekimi aynalıdır, yazı ters okunur: `base_t.mp4` tamamı `hflip` ile çevrilir (kapak karesi de), sonra `tahta.py` çalışır (28.12.2026, `examples/takas_281226/`).
 - [ ] **Hızlandırma yok** (21.12.2026, Stüdyo 1 ile aynı): teslim `edit/final.mp4`'ten, normal hızda.
 
 **Durum (18.12.2026):** stüdyo kuruldu; motor referans görüntüyle içeride test edildi (kesit ~180 ms/kare, 12 sn tahta ~40 sn render, birleştirme -14,2 LUFS). Semih'in kendi çekimiyle ilk deneme henüz yapılmadı ("demoyu sonra test ederiz") — ilk gerçek kurguda ölçek/tahta alanı ve kalem sesi seviyesini Semih'e kareyle onaylat.

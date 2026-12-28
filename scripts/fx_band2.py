@@ -163,14 +163,14 @@ class Yil2(Glass):
         T(d,X+146,196+o,self.g("y2"),"semi",30,MU,e); T(d,X+144,248+o,self.g("v2"),"xb",42,WH,e); T(d,X+146,284+o,self.g("n2",""),"semi",26,MU,e)
 @fx("soru2","v2 iki soru: eyebrow, items[2], at[2]; söylenen soru parlar")
 class Soru2(Glass):
-    def height(self): return 296 if len(self.g("items"))<3 else 340
+    def height(self): return 296 if len(self.g("items"))<3 else (280 if self.g("dar") else 340)
     def content(self,c,d,t):
         w=self.w; at=self.g("at"); e,o=rise(t,.12); T(d,44,64+o,self.g("eyebrow",""),"semi",28,MU,e)
         d.rectangle([44*S,92*S,(44+(w-88)*out3(ramp(t,.2,.5)))*S,92*S+2],fill=WH+(44,))
         for k,s in enumerate(self.g("items")):
-            y=(160+92*k) if len(self.g("items"))<3 else (154+72*k); e,o=rise(t,.25+.1*k); on=ramp(t,at[k],.25); off=ramp(t,at[k+1],.25) if k+1<len(at) else 0
+            y=(160+92*k) if len(self.g("items"))<3 else ((138+56*k) if self.g("dar") else (154+72*k)); e,o=rise(t,.25+.1*k); on=ramp(t,at[k],.25); off=ramp(t,at[k+1],.25) if k+1<len(at) else 0
             q=on*(1-.5*off); a=e*(.38+.62*q); n=str(k+1)
-            col=tuple(int(MU[i]+(AC[i]-MU[i])*q) for i in range(3)); T(d,46,y+o,n,"black",56,col,a); T(d,112,y-3+o,s,"xb",46,WH,a)
+            col=tuple(int(MU[i]+(AC[i]-MU[i])*q) for i in range(3)); z=.8 if self.g("dar") else 1; T(d,46,y+o,n,"black",56*z,col,a); T(d,112,y-3+o,s,"xb",46*z,WH,a)
 @fx("asil2","v2 bir kerelik ↔ asıl iş. rows[2]{label,sub,num,sign,col}, at[2]; ikinci satır at'e kadar '?' durur")
 class Asil2(Glass):
     def height(self): return 312
@@ -238,7 +238,9 @@ class Cift2(Glass):
         w=self.w; at=self.g("at"); d.rectangle([560*S,46*S,560*S+2,(46+118*out3(ramp(t,.15,.4)))*S],fill=WH+(40,))
         for k,(x,q) in enumerate(((44,self.g("a")),(600,self.g("b")))):
             e,o=rise(t,.12+.06*k); T(d,x,68+o,q["label"],"semi",28,MU,e); e,o=rise(t,at[k]-.08); p=1-(1-ramp(t,at[k]-.05,.7))**4
-            ww=T(d,x-2,158+o,nk(q["value"]*p),"black",82,WH,e); T(d,x+ww+12,158+o,q["unit"],"bold",36,WH,e)
+            col={"up":UP,"down":DN,"white":WH}[q.get("col","white")]
+            if isinstance(q["value"],str): T(d,x-2,158+o,q["value"],"black",q.get("size",62),col,e); continue
+            ww=T(d,x-2,158+o,nk(q["value"]*p),"black",82,col,e); T(d,x+ww+12,158+o,q["unit"],"bold",36,WH,e)
 @fx("deger2","v2 canlı hesap: lot × fiyat. eyebrow, lot, fiyat=[(t,fiyat,sn)...], at_lot, son (t: sonuç parlar)")
 class Deger2(Glass):
     def height(self): return 290
@@ -273,3 +275,38 @@ class Catal2(Glass):
             q=inout3(ramp(t,t0,.5)); 
             if q>0: poly(c,[M,(M[0]+(E_[0]-M[0])*q,M[1]+(E_[1]-M[1])*q)],col,6,1); D=ImageDraw.Draw(c); x,yy=M[0]+(E_[0]-M[0])*q,M[1]+(E_[1]-M[1])*q; D.ellipse([(x-10)*S,(yy-10)*S,(x+10)*S,(yy+10)*S],fill=col+(255,))
             e2,o2=rise(t,.5); T(D,430,y+o2,s,"xb",38,col if t>=t0 else MU,e2*(.4+.6*ramp(t,t0,.25)))
+
+# ── 28.12.2026: "Kenarda kaç ay" kurgusu (baş yukarıdayken kart en fazla ~285 px) ──
+@fx("carp2","v2 çarpım: a × n = sonuç, altta n kutucuk dolar. label_a,a,label_s,n,birim, at[2] (a, sonuç), at2 (kutular), sure")
+class Carp2(Glass):
+    def height(self): return 276
+    def content(self,c,d,t):
+        w=self.w; a1,a3=self.g("at"); n=self.g("n"); a=self.g("a")
+        e,o=rise(t,.12); T(d,44,62+o,self.g("label_a"),"semi",28,MU,e); e,o=rise(t,a1-.08); p=1-(1-ramp(t,a1-.05,.7))**4; ww=T(d,42,146+o,nk(a*p),"black",72,WH,e); T(d,42+ww+10,146+o,"TL","bold",32,WH,e)
+        e,o=rise(t,a3-.1); T(d,w-44,62+o,self.g("label_s"),"semi",28,MU,e,True); ux=L("TL","bold",32); p=1-(1-ramp(t,a3-.05,.7))**4; T(d,w-44,146+o,"TL","bold",32,WH,e,True); T(d,w-44-ux-10,146+o,nk(a*n*p),"black",72,AC,e,True)
+        a2=self.g("at2"); g=(w-88)/n; e,_=rise(t,.35); f=n*ramp(t,a2,self.g("sure",1.6))
+        for k in range(n):
+            x=44+k*g; rr(d,x+3,178,x+g-3,206,8,fill=WH+(int(34*e),)); q=max(0,min(1,f-k))
+            if q>.05: rr(d,x+3,178,x+3+(g-6)*q,206,8,fill=AC+(255,))
+        e,o=rise(t,a2-.1); T(d,44,248+o,self.g("not"),"semi",28,MU,e)
+@fx("eksi2","v2 ilk aylar: sıfır çizgisinin altına inen sütunlar; 1. katman iş gideri, 2. katman ev gideri. eyebrow,l1,l2,at[2]")
+class Eksi2(Glass):
+    def height(self): return 276
+    def content(self,c,d,t):
+        w=self.w; a1,a2=self.g("at"); e,o=rise(t,.12); T(d,44,62+o,self.g("eyebrow"),"semi",28,MU,e); Z=96; n=6; X0=44; cw=74
+        d.rectangle([44*S,Z*S,(44+500*out3(ramp(t,.15,.5)))*S,Z*S+3],fill=WH+(120,)); T(d,44+500+14,Z+9,"0 TL","bold",26,MU,rise(t,.4)[0])
+        for k in range(n):
+            x=X0+6+k*(cw+9); h1=(74-7*k)*(1-(1-ramp(t,a1+.07*k,.55))**4); h2=66*(1-(1-ramp(t,a2+.06*k,.55))**4)
+            if h1>3: rr(d,x,Z+6,x+cw,Z+6+h1,8,fill=DN+(255,))
+            if h2>3: rr(d,x,Z+10+h1,x+cw,Z+10+h1+h2,8,fill=(196,150,96,255))
+        for y,l,t0,col in ((172,self.g("l1"),a1,DN),(232,self.g("l2"),a2,(222,176,120))):
+            e,o=rise(t,t0); rr(d,w-318,y-24,w-294,y,6,fill=col+(int(255*e),)); T(d,w-280,y+o,l,"xb",36,WH,e)
+@fx("adim2","v2 üç adım yan yana, sırayla yanar. eyebrow, items[3], at[3]")
+class Adim2(Glass):
+    def height(self): return 210
+    def content(self,c,d,t):
+        w=self.w; A=self.g("items"); at=self.g("at"); n=len(A); g=(w-88)/n; e,o=rise(t,.12); T(d,44,60+o,self.g("eyebrow"),"semi",28,MU,e)
+        for k,s in enumerate(A):
+            x=44+k*g; on=inout3(ramp(t,at[k],.35)); rr(d,x,88,x+g-14,98,5,fill=WH+(36,))
+            if on>.02: rr(d,x,88,x+(g-14)*on,98,5,fill=(UP if k==n-1 else AC)+(255,))
+            e,o=rise(t,.25+.08*k); T(d,x,160+o,s,"xb",min(38,min(38*(g-30)/L(z,"xb",38) for z in A)),WH,e*(.4+.6*on))
